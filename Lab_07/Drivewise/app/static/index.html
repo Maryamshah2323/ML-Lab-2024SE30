@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DriveWise AI | Car Price Estimator</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="topbar"><div class="brand"><span class="logo">↗</span><div><b>DriveWise <em>AI</em></b><small>Smart Car Price Estimator</small></div></div>
+<nav><a href="#home">Home</a><a href="#how">How it works</a><a href="/docs" target="_blank">API Docs</a></nav><span class="pill">● ML powered</span></header>
+<main id="home">
+<section class="hero">
+<div class="hero-copy"><p class="eyebrow">PAKISTAN USED CAR MARKET</p><h1>Know the value.<br><em>Drive smarter.</em></h1>
+<p class="intro">Get a data-informed estimate for your car using machine learning trained on Pakistani used-car listings.</p>
+<div class="trust"><span>✓ Local dataset</span><span>✓ Instant estimate</span><span>✓ No API key needed</span></div></div>
+<div class="hero-photo"><img src="/static/assets/drivewise-hero.png" alt="Realistic white sedan in a modern city setting"></div>
+</section>
+<section class="panel">
+<div class="panel-head"><div><p class="eyebrow">VEHICLE DETAILS</p><h2>Estimate your car price</h2><p class="muted">Enter the details below to get an approximate price in PKR.</p></div><div class="car-icon">🚘</div></div>
+<div id="loading" class="notice">Loading dataset choices…</div>
+<form id="carForm" hidden>
+<div class="form-grid">
+<label>Brand<select id="Brand" required></select></label>
+<label>Model<select id="Model" required></select></label>
+<label>Condition<select id="Condition" required></select></label>
+<label>Fuel type<select id="Fuel" required></select></label>
+<label>Registered city<select id="Registered_City" required></select></label>
+<label>Transaction type<select id="Transaction_Type" required></select></label>
+<label>Manufacturing year<input id="Year" type="number" required></label>
+<label>Mileage (KM)<input id="KMs_Driven" type="number" min="0" max="2000000" step="1" value="85000" required></label>
+</div>
+<button id="submitBtn" type="submit">Get price estimate <span>→</span></button>
+</form>
+<div id="error" class="error" role="alert" hidden></div>
+<div id="result" class="result" hidden><div><span class="eyebrow">ESTIMATED MARKET VALUE</span><h2 id="price">—</h2><p id="disclaimer"></p></div><div class="result-mark">✓</div></div>
+</section>
+<section class="bottom" id="how"><div><b>01 · Enter details</b><p>Choose the vehicle details.</p></div><div><b>02 · Model predicts</b><p>The API validates and scores the car.</p></div><div><b>03 · Review estimate</b><p>Use it as a guide, not a promise.</p></div></section>
+</main>
+<footer>DriveWise AI · Educational machine-learning project · Estimates are not professional valuations.</footer>
+<script src="/static/app.js"></script>
+</body></html>

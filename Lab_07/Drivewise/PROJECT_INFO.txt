@@ -1,0 +1,6 @@
+DriveWise AI project build
+Dataset: 20484 rows, 11 original columns
+Model holdout MAE: PKR 164,432.37
+Model holdout R2: 0.5729
+Missing mileage values: 2850 (handled by pipeline median imputation)
+No external API key required.
