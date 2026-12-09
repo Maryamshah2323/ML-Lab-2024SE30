@@ -1,0 +1,98 @@
+{
+  "project": "DriveWise AI",
+  "model_name": "Lab 06 Multiple Linear Regression",
+  "saved_at_utc": "2026-12-09T08:56:23.427951+00:00",
+  "source_dataset": "pakistan_used_cars_clean.csv",
+  "source_dataset_rows": 20484,
+  "training_rows_after_lab06_filters": 3664,
+  "supported_models": [
+    {
+      "model": "Mehran VXR",
+      "brand": "Suzuki",
+      "training_rows": 446,
+      "fuel_types": [
+        "Cng",
+        "Petrol"
+      ]
+    },
+    {
+      "model": "Alto",
+      "brand": "Suzuki",
+      "training_rows": 1027,
+      "fuel_types": [
+        "Cng",
+        "Petrol"
+      ]
+    },
+    {
+      "model": "Cultus VXR",
+      "brand": "Suzuki",
+      "training_rows": 1151,
+      "fuel_types": [
+        "Cng",
+        "Petrol"
+      ]
+    },
+    {
+      "model": "City IVTEC",
+      "brand": "Honda",
+      "training_rows": 295,
+      "fuel_types": [
+        "Cng",
+        "Petrol"
+      ]
+    },
+    {
+      "model": "Corolla GLI",
+      "brand": "Toyota",
+      "training_rows": 745,
+      "fuel_types": [
+        "Cng",
+        "Petrol"
+      ]
+    }
+  ],
+  "unavailable_models": [
+    {
+      "model": "Civic",
+      "reason": "No exact 'Civic' model rows remained after the Lab 06 year/fuel/cash filters. Similar labels such as Civic VTi are not silently merged."
+    }
+  ],
+  "year_range": [
+    2005,
+    2018
+  ],
+  "km_range": [
+    100,
+    1000000
+  ],
+  "fuel_types": [
+    "Petrol",
+    "CNG"
+  ],
+  "target_unit": "lakh PKR",
+  "training_code": "train_model.py",
+  "feature_columns": [
+    "Age",
+    "KM_k",
+    "CNG",
+    "Model_Alto",
+    "Model_Cultus VXR",
+    "Model_City IVTEC",
+    "Model_Civic",
+    "Model_Corolla GLI"
+  ],
+  "category_order": [
+    "Mehran VXR",
+    "Alto",
+    "Cultus VXR",
+    "City IVTEC",
+    "Civic",
+    "Corolla GLI"
+  ],
+  "code_level_baseline": "Mehran VXR (first category; drop_first=True)",
+  "python_version": "3.13.5",
+  "scikit_learn_version": "1.8.0",
+  "numpy_version": "2.3.5",
+  "joblib_version": "1.5.3"
+}

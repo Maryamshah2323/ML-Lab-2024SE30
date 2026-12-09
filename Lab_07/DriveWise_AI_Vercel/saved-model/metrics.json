@@ -1,0 +1,10 @@
+{
+  "test_rows": 733,
+  "train_rows": 2931,
+  "mae_lakh": 1.0622102675100487,
+  "rmse_lakh": 1.4953688095607987,
+  "r2": 0.9122845908183808,
+  "test_size": 0.2,
+  "random_state": 42,
+  "target": "Price in lakh PKR"
+}
