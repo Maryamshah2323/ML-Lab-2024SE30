@@ -1,0 +1,892 @@
+<title>ML Lab 06 · Final</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: fixed 1280×720 "lab notebook" slides on graph paper, scaled to fit any screen; ink-navy section dividers. Single light look, chosen for projectors. */
+:root{
+  --paper:#F6F7F2; --paper-2:#ECEEE6; --ink:#14233A; --muted:#58637A;
+  --grid:rgba(20,35,58,.055); --accent:#2B59F0; --marker:#FFD84A;
+  --yes:#0C8A7B; --no:#D9425B; --card:#FFFFFF; --line:#D5D9CE;
+  --f-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",Consolas,"Courier New",monospace;
+  color-scheme:light;
+}
+html,body{height:100%;margin:0}
+[hidden]{display:none!important}
+body{background:#0E1828;color:var(--ink);font-family:var(--f-body);overflow:hidden;
+  padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px))}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#deck{width:1280px;height:720px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px;padding:56px 72px 64px;box-sizing:border-box;display:none;flex-direction:column;gap:22px;overflow:hidden}
+.slide.active{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.active{animation:none}}
+.slide.dark{background:var(--ink);background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:32px 32px;color:#F2F4EE}
+.foot{position:absolute;left:72px;right:72px;bottom:22px;display:flex;justify-content:space-between;font:500 13px var(--f-mono);color:var(--muted);letter-spacing:.04em}
+.dark .foot{color:#93A0B8}
+.eyebrow{font:600 14px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.dark .eyebrow{color:var(--marker)}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:76px;line-height:1;font-weight:800}
+h2{font-size:46px;line-height:1.05;font-weight:800}
+h3{font-size:24px;font-weight:700}
+p{margin:0;font-size:21px;line-height:1.45}
+.lead{font-size:24px;color:var(--muted);max-width:60ch}
+.dark .lead{color:#C3CBD9}
+mark{background:linear-gradient(transparent 55%,var(--marker) 55%);color:inherit;padding:0 2px}
+.dark mark{background:none;color:var(--marker)}
+code,.mono{font-family:var(--f-mono)}
+.row{display:flex;gap:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.card p{font-size:18px}
+.card .tag{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pill{display:inline-block;font:600 13px var(--f-mono);padding:4px 10px;border-radius:99px;background:var(--paper-2);color:var(--ink)}
+.pill.b{background:var(--accent);color:#fff}.pill.y{background:var(--marker)}.pill.g{background:var(--yes);color:#fff}
+pre.code{margin:0;background:#101C2E;color:#E6EAF2;font:15.5px/1.55 var(--f-mono);padding:18px 22px;border-radius:10px;white-space:pre;overflow:hidden}
+pre.code .c{color:#7F8DA6}pre.code .k{color:#FF9DB0}pre.code .s{color:#A5E3B8}pre.code .n{color:#FFD84A}pre.code .f{color:#8FB7FF}
+.out{font:15px var(--f-mono);background:var(--paper-2);border-left:4px solid var(--yes);padding:10px 14px;border-radius:0 8px 8px 0;white-space:pre}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* reveal cards */
+.flip{border:1.5px dashed var(--line);background:var(--card);border-radius:10px;padding:16px 18px;text-align:left;display:flex;flex-direction:column;gap:6px;color:var(--ink);min-height:96px;transition:border-color .2s,background .2s}
+.flip .q{font:700 20px var(--f-display)}
+.flip .a{font-size:15.5px;color:var(--muted);visibility:hidden}
+.flip .verdict{font:700 13px var(--f-mono);letter-spacing:.08em;visibility:hidden}
+.flip.open .a,.flip.open .verdict{visibility:visible}
+.flip.open.yes{border:1.5px solid var(--yes);background:#E8F5F1}.flip.open.yes .verdict{color:var(--yes)}
+.flip.open.no{border:1.5px solid var(--no);background:#FBECEE}.flip.open.no .verdict{color:var(--no)}
+.flip .hint{font:12px var(--f-mono);color:var(--muted)}.flip.open .hint{display:none}
+/* tables */
+table{border-collapse:collapse;width:100%;font-size:16px;background:var(--card)}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--ink);color:#fff;font:600 14px var(--f-mono);letter-spacing:.04em}
+td.lv{font:600 14px var(--f-mono);white-space:nowrap}
+/* controls */
+#hud{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));display:flex;gap:6px;z-index:5;opacity:.35;transition:opacity .2s}
+#hud:hover,#hud:focus-within{opacity:1}
+#hud button{background:#1E2D47;color:#fff;border:0;border-radius:8px;padding:8px 12px;font:600 13px var(--f-mono)}
+#bar{position:fixed;left:0;top:0;height:4px;background:var(--marker);z-index:6;transition:width .25s}
+#notes{position:fixed;left:0;right:0;bottom:0;background:#0B1322;color:#E8ECF3;font:16px/1.5 var(--f-body);padding:14px max(20px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));z-index:7;max-height:32vh;overflow:auto;border-top:3px solid var(--marker)}
+#notes b{color:var(--marker);font-family:var(--f-mono);font-size:13px;letter-spacing:.08em}
+#overview{position:fixed;inset:0;background:rgba(10,18,32,.96);z-index:8;overflow:auto;padding:24px max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-content:start}
+#overview button{background:#1B2A44;color:#fff;border:1px solid #2E4064;border-radius:8px;padding:12px;text-align:left;font:14px var(--f-body);display:flex;gap:8px}
+#overview button span{font:600 12px var(--f-mono);color:var(--marker)}
+/* specific */
+.big-num{font:800 220px/0.8 var(--f-display);color:var(--marker);letter-spacing:-.04em}
+.flow{display:flex;align-items:center;gap:14px}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:14px 18px;font:700 20px var(--f-display);text-align:center;min-width:120px}
+.box.hl{background:var(--marker)}
+.box.ac{background:var(--accent);color:#fff;border-color:var(--accent)}
+.arrow{font:700 30px var(--f-display);color:var(--muted)}
+.timeline{display:grid;grid-template-columns:repeat(8,1fr);gap:0;border-top:3px solid var(--ink);margin-top:34px}
+.timeline div{padding:16px 10px 0 0;position:relative}
+.timeline div::before{content:"";position:absolute;top:-10px;left:0;width:15px;height:15px;border-radius:50%;background:var(--paper);border:3px solid var(--ink);box-sizing:border-box}
+.timeline div.hot::before{background:var(--marker)}
+.timeline .yr{font:800 32px var(--f-display)}
+.timeline p{font-size:17px;line-height:1.35;color:var(--muted);margin-top:6px}
+.stepper{display:flex;flex-direction:column;gap:14px}
+.stepper .expr{font:600 30px var(--f-mono);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:16px 20px}
+.stepper .expr .done{background:var(--marker);border-radius:4px}
+.stepper .val{font:20px var(--f-mono);color:var(--muted);min-height:30px}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:600 15px var(--f-mono);align-self:flex-start}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.lab-chip{display:flex;flex-direction:column;gap:6px;border-radius:10px;padding:14px 16px;background:var(--card);border:1.5px solid var(--line)}
+.lab-chip .labs{font:600 13px var(--f-mono);color:var(--accent)}
+.lab-chip.now{background:var(--marker);border-color:var(--ink)}
+.lab-chip.now .labs{color:var(--ink)}
+.layer{border:2px solid var(--ink);border-radius:50%;display:grid;place-items:start center;padding-top:18px;box-sizing:border-box;font:700 20px var(--f-display)}
+.ticks li{margin:0 0 10px;font-size:20px;line-height:1.4}
+.ticks{margin:0;padding-left:22px}
+.task{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);font-size:17px;line-height:1.35}
+.task b{font:700 18px var(--f-mono);color:var(--accent)}
+.s-pvm .box{min-width:0;font-size:17px;padding:12px 14px}.s-pvm .flow{gap:10px}.s-pvm .arrow{font-size:24px}.s-pvm pre.code{font-size:14px}
+.ex12 .card{padding:14px 16px;gap:4px}.ex12 .card h3{font-size:20px}.ex12 .card p{font-size:15.5px;line-height:1.35}
+.clu .pt{fill:#8892A6;transition:fill .4s}.clu .ring{fill:none;stroke:#14233A;stroke-width:2;stroke-dasharray:6 6;opacity:0;transition:opacity .4s}
+.clu .lbl{font:700 18px "Bricolage Grotesque",system-ui,sans-serif;fill:#14233A;opacity:0;transition:opacity .4s}
+.clu.g .ga .pt{fill:#2B59F0}.clu.g .gb .pt{fill:#0C8A7B}.clu.g .gc .pt{fill:#D9425B}.clu.g .ring{opacity:1}.clu.n .lbl{opacity:1}
+#grp-table .gcell{color:transparent;white-space:nowrap}#grp-table.show .gcell{color:var(--ink);font-weight:600}
+#grp-table.show tr:nth-child(2) .gcell,#grp-table.show tr:nth-child(3) .gcell{background:#E7ECFB}
+#grp-table.show tr:nth-child(4) .gcell,#grp-table.show tr:nth-child(5) .gcell{background:#E8F5F1}
+#grp-table.show tr:nth-child(6) .gcell,#grp-table.show tr:nth-child(7) .gcell{background:#FBECEE}
+.ticks.tight{font-size:15.5px;margin:2px 0 0}.ticks.tight li{margin-bottom:5px;font-size:15.5px;line-height:1.35}
+.grid2>*,.grid3>*,.grid4>*{min-width:0}
+.card>.pill{align-self:flex-start}
+.task-c{padding:16px 20px;gap:6px}.task-c p{font-size:17px;line-height:1.45}
+table.rub td{padding:6px 8px;line-height:1.3}.rub .cl{font:500 11px var(--f-body);color:var(--muted);letter-spacing:0}
+.traps{gap:12px;grid-auto-rows:170px}.traps .card{height:170px;box-sizing:border-box;flex-direction:row;align-items:stretch;gap:14px;padding:14px}.traps .card>pre{flex:1.3;margin:0;font-size:15px!important}.traps .card>.flip{flex:1;min-height:0}
+.btn{font-size:14px;padding:9px 14px}.btn.sm{font-size:12.5px;padding:7px 10px}
+.road{display:flex;align-items:stretch;gap:10px}
+.rd{flex:1;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.rd p{font-size:16.5px;color:var(--muted)}.rd .pill{align-self:flex-start}
+.rarrow{align-self:center;font:800 30px var(--f-display);color:var(--muted)}
+.slide>div .tag,.slide>.grid2>div>.tag{font:600 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+svg.plot{width:100%;height:auto;display:block}
+svg .ax{stroke:var(--ink);stroke-width:1.5}svg .gr{stroke:#E3E6DE;stroke-width:1}svg .tk{font:12px var(--f-mono);fill:var(--muted)}svg .al{font:600 13px var(--f-mono);fill:var(--ink)}
+svg .pt{fill:var(--accent);stroke:#fff;stroke-width:1.5}svg .ln{stroke:var(--ink);stroke-width:3}svg .rs{stroke:var(--no);stroke-width:2.5}
+svg .ml{stroke:#E0A100;stroke-width:2.5;stroke-dasharray:6 4}
+table.ht td,table.ht th{padding:7px 12px;text-align:right}table.ht th{text-align:right}
+table.ht .sumrow td{font-weight:700;background:var(--paper-2)}
+table.hand .s1,table.hand .s2,table.hand .s3{transition:opacity .3s}
+table.hand.st0 .s1,table.hand.st0 .s2,table.hand.st0 .s3,table.hand.st1 .s1,table.hand.st1 .s2,table.hand.st1 .s3,table.hand.st2 .s2,table.hand.st2 .s3,table.hand.st3 .s3{opacity:0}
+.hs p{font-size:16.5px;transition:opacity .3s}.hs p.off{opacity:.12}.hs .res{background:var(--marker);padding:10px 12px;border-radius:8px;font-size:18px;line-height:1.5}
+.fb label{display:flex;flex-direction:column;gap:6px;font:600 15px var(--f-mono)}.fb label>span{display:block}
+.fb select{font:16px var(--f-body);padding:8px;border:1.5px solid var(--ink);border-radius:8px;background:#fff}
+.fb input[type=range]{width:100%;accent-color:var(--accent)}
+.math p{font:17px/1.6 var(--f-mono)}
+.formula .big{font:600 24px/1.4 var(--f-mono);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.frac{display:inline-flex;flex-direction:column;align-items:center;font-size:.85em;vertical-align:middle}.frac span:first-child{border-bottom:2px solid var(--ink);padding:0 6px 2px}.frac span:last-child{padding-top:2px}
+.met{gap:6px;padding:14px 16px}.met .fm{font:600 16px var(--f-mono);color:var(--accent)}.met b{font:800 30px var(--f-display)}.met p{font-size:14.5px!important}
+.split{display:grid;grid-template-columns:4fr 1fr;height:96px;border:2px solid var(--ink);border-radius:10px;overflow:hidden;font:600 15px var(--f-mono)}
+.split div{display:grid;place-items:center;text-align:center;padding:6px}.split .tr{background:#DDE3F0}.split .te{background:var(--marker);border-left:2px solid var(--ink)}
+.split small{font:500 12px var(--f-mono);color:var(--muted)}
+.mini{width:100%;height:auto;background:var(--paper);border-radius:6px}
+.lr{gap:6px;padding:14px 16px}.lr h3{font-size:19px}
+.rp{gap:6px;padding:12px 14px}.rp h3{font-size:18px}.rp p{font-size:14.5px!important}
+.mat{display:flex;align-items:center;gap:10px;justify-content:center;font:600 16px var(--f-mono)}
+.mat .m{display:grid;grid-template-columns:1fr;gap:4px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);padding:4px 10px;border-radius:6px}
+.mat .m4{grid-template-columns:repeat(4,auto);column-gap:14px}.mat .m span{text-align:center}
+table.oh td,table.oh th{padding:6px 9px;text-align:center}table.oh td.one{background:var(--marker);font-weight:700}
+table.cmp td,table.cmp th{padding:10px 14px}table.cmp tr.win td{background:#E8F5F1;font-weight:700}
+.lgd{display:flex;flex-wrap:wrap;gap:10px;font:600 13px var(--f-mono)}.lgd i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+table.cmp td,table.cmp th{text-align:left!important}
+.traps .flip .a{font-size:14.5px}
+</style>
+
+<div id="bar"></div>
+<div id="viewport"><div id="deck">
+
+<!-- 1 TITLE -->
+<style>.mx{border-left:2.5px solid var(--ink);border-right:2.5px solid var(--ink);border-radius:8px;border-collapse:separate;font-family:var(--f-mono)}.mx td{padding:2px 9px;text-align:right;border:none!important;background:none!important}
+.mxc{display:flex;flex-direction:column;align-items:center;gap:4px}.mxl{font:600 12px var(--f-mono);color:var(--muted)}.eqrow{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}.eqrow>b{font:700 22px var(--f-mono)}</style><section class="slide dark" data-title="Title" data-notes="Welcome back. Last lab the price depended on one thing, age. Opening question: two Corollas, both 2015 models. One has done 30,000 km, the other 150,000 km. Same price? And a 2015 Civic vs a 2015 Mehran? Of course not. Today the model gets more than one input: that is multiple linear regression. Same least squares idea, more columns.">
+  <div class="eyebrow">CS-3105 · Machine Learning Lab · Lab 06</div>
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:22px">
+    <h1 style="font-size:80px;max-width:18ch">Multiple Linear Regression: <mark>many inputs</mark>, one price</h1>
+    <p class="lead">Age, mileage, fuel and the car model in one equation · normal equation by hand · one-hot encoding · MAE and R²</p>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:30px">
+    <div><div style="font:700 26px var(--f-display)">Engr. Muhammad Awais</div><div class="mono" style="color:#93A0B8;font-size:15px;margin-top:6px">Lab Instructor</div></div>
+    <pre class="mono" style="margin:0;color:#93A0B8;font-size:15px;text-align:right">price = b₀ + b₁·age + b₂·km + …
+<span style="color:var(--marker)">&gt;&gt;&gt; LinearRegression().fit(X, y)   # X has many columns</span></pre>
+  </div>
+</section>
+
+<section class="slide" data-title="Today's roadmap" data-notes="Four parts. Part 1: why one input is not enough, and what a coefficient means when there are several: the effect of one feature with the others held fixed. Part 2: the normal equation b = (XᵀX)⁻¹Xᵀy, solved completely by hand on five cars, then why matrices. Part 3: text columns such as the car model, turned into numbers with one-hot encoding. Part 4: proving on the test set that the extra features help, and when to use MAE or R². Then the lab, on the same car file as Lab 05.">
+  <div class="eyebrow">Today's roadmap · same method as Lab 05, more columns</div>
+  <h2>From one input to many</h2>
+  <div class="road">
+    <div class="rd"><span class="pill y">Part 1</span><h3>More inputs</h3><p>ŷ = b₀ + b₁x₁ + b₂x₂ + …, "holding fixed"</p></div><div class="rarrow">→</div>
+    <div class="rd"><span class="pill y">Part 2</span><h3>Normal equation</h3><p>b = (XᵀX)⁻¹Xᵀy, solved by hand</p></div><div class="rarrow">→</div>
+    <div class="rd"><span class="pill y">Part 3</span><h3>Text features</h3><p>One-hot: yes/no columns, baseline</p></div><div class="rarrow">→</div>
+    <div class="rd"><span class="pill y">Part 4</span><h3>Did it help?</h3><p>Test MAE and R², residuals</p></div>
+  </div>
+  <div class="grid2" style="margin-top:auto">
+    <div class="card"><span class="tag">Lecture example</span><h3>5 Corollas: age, km, price</h3><p style="font-size:17px">Small made-up numbers, solved completely by hand.</p></div>
+    <div class="card" style="border:2px solid var(--ink)"><span class="tag">Lab</span><h3>3,828 real ads, six popular cars</h3><p style="font-size:17px">Same cleaned OLX file as Lab 05: Corolla GLI with age + km, then Mehran to Civic with one-hot encoding.</p></div>
+  </div>
+  <div class="foot"><span>Lab 06 · Multiple Linear Regression</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Recap: Lab 05" data-notes="Recap in two minutes. Last lab: one feature, least squares, train/test, MAE and R². Our Corolla GLI model was good: R² 0.85 on the test ads. But it only works for one car model and ignores everything except age. Ask the last card's question: what if we put all six popular cars together with age as the only input? R² drops to 0.54 and the typical miss triples to 3.1 lakh. That is today's problem.">
+  <div class="eyebrow">Recap from Lab 05 · predict, then reveal</div>
+  <h2>What our one-input model could not do</h2>
+  <div class="grid2" style="gap:14px">
+    <button class="flip yes"><span class="q">Lab 05 model for Corolla GLI</span><span class="hint">click to reveal</span><span class="verdict">ŷ = 23.97 − 1.146 · age</span><span class="a">Least squares on 636 training ads. Test MAE 1.19 lakh, R² 0.85.</span></button>
+    <button class="flip no"><span class="q">What does it ignore?</span><span class="hint">click to reveal</span><span class="verdict">km, fuel, condition, city …</span><span class="a">Two 2015 Corollas with 30k and 150k km get exactly the same price.</span></button>
+    <button class="flip no"><span class="q">Age only, six models together (Mehran → Civic)?</span><span class="hint">click to reveal</span><span class="verdict">R² 0.54 · MAE 3.08 lakh</span><span class="a">One line for every car: a 5-year-old Civic and a 5-year-old Mehran get the same price.</span></button>
+    <button class="flip yes"><span class="q">So what do we need?</span><span class="hint">click to reveal</span><span class="verdict">More inputs in one model</span><span class="a">Age and km and fuel and the car model: multiple linear regression.</span></button>
+  </div>
+  <div class="foot"><span>Lab 06 · Recap</span><span class="sn"></span></div>
+</section>
+
+<section class="slide dark" data-title="Part 1: More inputs" data-notes="Part one: more than one input.">
+  <div style="margin:auto 0;display:flex;align-items:flex-end;gap:48px">
+    <div class="big-num">01</div>
+    <div style="display:flex;flex-direction:column;gap:14px;padding-bottom:14px"><div class="eyebrow">Part one</div><h1>More than one input</h1><p class="lead">Every feature gets its own coefficient</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Older but dearer?" data-notes="The lecture example: five Corollas, small made-up numbers so every step can be checked with a calculator. km is in units of 10,000 km, so 7 means 70,000 km. Look at C and D. D is two years OLDER but asks 1 lakh MORE. An age-only line must say D is cheaper, so it is wrong here. The reason: D has done 40,000 km less. Price depends on age AND km at the same time. That is why we need a model with two inputs.">
+  <div class="eyebrow">The lecture example · 5 Corollas (illustrative numbers)</div>
+  <h2>Older, but more expensive?</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.2fr;gap:26px;align-items:start">
+    <table class="ht" style="font:18px var(--f-mono)"><tr><th>Car</th><th>Age x₁<br>(years)</th><th>km x₂<br>(× 10,000)</th><th>Price y<br>(lakh)</th></tr><tr><td>A</td><td>2</td><td>7</td><td>20</td></tr><tr><td>B</td><td>4</td><td>3</td><td>19</td></tr><tr class="pair"><td>C</td><td>6</td><td>10</td><td>13.5</td></tr><tr class="pair"><td>D</td><td>8</td><td>6</td><td>14.5</td></tr><tr><td>E</td><td>10</td><td>14</td><td>8</td></tr></table>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="padding:12px 16px"><p style="font-size:18px">Car <b>D</b> is <b>2 years older</b> than C, yet it costs <b>1 lakh more</b>.</p></div>
+      <button class="flip no"><span class="q">What would an age-only line say?</span><span class="hint">click to reveal</span><span class="verdict">D must be cheaper</span><span class="a">Wrong: age alone cannot explain this pair.</span></button>
+      <button class="flip yes"><span class="q">So what explains it?</span><span class="hint">click to reveal</span><span class="verdict">km: 60,000 vs 100,000</span><span class="a">D has been driven 40,000 km less. Price depends on age AND km together.</span></button>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 1 · km is in units of 10,000 km to keep the numbers small</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="The equation" data-notes="The model is the Lab 05 line with more terms: one coefficient for every feature, plus the intercept. With p features there are p + 1 numbers to find. With one feature the picture is a line; with two it is a flat sheet, a plane, over the age-km floor; with more we can't draw it, but the math is the same. For our 5 Corollas least squares gives b₀ = 25, b₁ = −1 and b₂ = −0.5; in Part 2 we will get exactly these numbers by hand. The next slide is about what they mean.">
+  <div class="eyebrow">Same idea as Lab 05 · one coefficient per feature</div>
+  <h2>ŷ = b₀ + b₁x₁ + b₂x₂ + … + bₚxₚ</h2>
+  <div class="grid3" style="gap:14px">
+    <div class="card"><span class="tag">1 feature (Lab 05)</span><p class="mono" style="font-size:17px">ŷ = b₀ + b₁·age</p><p style="font-size:16px">A <b>line</b>. 2 numbers to find.</p></div>
+    <div class="card"><span class="tag">2 features</span><p class="mono" style="font-size:17px">ŷ = b₀ + b₁·age + b₂·km</p><p style="font-size:16px">A flat <b>plane</b> (a tilted sheet) over the age-km floor. 3 numbers.</p></div>
+    <div class="card"><span class="tag">p features</span><p class="mono" style="font-size:17px">ŷ = b₀ + b₁x₁ + … + bₚxₚ</p><p style="font-size:16px">Can't be drawn, same math. <b>p + 1</b> numbers.</p></div>
+  </div>
+  <div class="grid2" style="gap:14px;margin-top:14px">
+    <div class="card formula"><span class="tag">Least squares, again</span><p style="font-size:17px">Choose b₀, b₁, …, bₚ so that <b>SSE = Σ(y − ŷ)²</b> is as small as possible. Nothing new: only more numbers to choose.</p></div>
+    <div class="card" style="background:var(--marker);border-color:var(--ink)"><span class="tag" style="color:var(--ink)">Our 5 Corollas (solved by hand in Part 2)</span><p class="mono" style="font-size:22px">ŷ = 25 − 1·age − 0.5·km</p><p style="font-size:15px">MAE 0.40 lakh · R² 0.989 (age only: MAE 1.40, R² 0.878)</p></div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 1</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Holding the others fixed" data-notes="Interactive. The key idea of the whole lab. Move only the age slider: each year changes the price by exactly 1 lakh, whatever the km. Move only km: each 10,000 km changes it by 0.5 lakh, whatever the age. That is what a coefficient means in multiple regression: the change in ŷ when that one feature goes up by 1 and every other feature stays the same. Then reveal the card: with age alone the slope was −1.425 per year, bigger, because older cars also have more km, so the age-only slope was secretly carrying part of the km effect too.">
+  <div class="eyebrow">Interactive · ŷ = 25 − 1·age − 0.5·km</div>
+  <h2>A coefficient = one feature moves, the rest stay fixed</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.2fr;gap:24px;align-items:start">
+    <div class="card fb" style="gap:14px">
+      <label><span>Age <b id="dm-av"></b> years</span><input type="range" id="dm-a" min="2" max="10" step="1" value="6"></label>
+      <label><span>KMs driven <b id="dm-kv"></b></span><input type="range" id="dm-k" min="2" max="15" step="1" value="8"></label>
+      <div class="card" style="background:var(--marker);border-color:var(--ink);flex-direction:row;align-items:baseline;justify-content:space-between"><span class="tag" style="color:var(--ink)">predicted price</span><b id="dm-out" style="font:800 34px var(--f-display)"></b></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <pre class="code" id="dm-eq" style="font-size:14px;white-space:pre"></pre>
+      <div class="grid2" style="gap:10px">
+        <button class="flip yes"><span class="q">b₁ = −1 means?</span><span class="hint">reveal</span><span class="verdict">−1 lakh per year</span><span class="a">…for two cars with the <b>same km</b>.</span></button>
+        <button class="flip no"><span class="q">Age alone gave −1.425. Why bigger?</span><span class="hint">reveal</span><span class="verdict">It carried km's effect too</span><span class="a">Older cars have more km, so the age-only slope mixed both.</span></button>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 1 · Task 2 asks you to explain your coefficients this way</span><span class="sn"></span></div>
+</section>
+
+<section class="slide dark" data-title="Part 2: The normal equation" data-notes="Part two: the standard least-squares solution with matrices, solved completely by hand on our five cars. Four steps: write the matrices, multiply, invert, multiply.">
+  <div style="margin:auto 0;display:flex;align-items:flex-end;gap:48px">
+    <div class="big-num">02</div>
+    <div style="display:flex;flex-direction:column;gap:14px;padding-bottom:14px"><div class="eyebrow">Part two</div><h1>The normal equation</h1><p class="lead">b = (XᵀX)⁻¹ Xᵀy, every step by hand on the five Corollas</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Step 1: the model as matrices" data-notes="Write all five cars at once. X has one row per car and three columns: a column of 1s, age and km. The 1s are there for b₀: row A says ŷ = 1·b₀ + 2·b₁ + 7·b₂. b is the column of the three unknowns. Least squares, the smallest total squared error, gives one equation per coefficient. Written with matrices those three equations are (XᵀX) b = Xᵀy, called the normal equation, and its solution is b = (XᵀX)⁻¹ Xᵀy. Xᵀ means X turned on its side: rows become columns. (XᵀX)⁻¹ is the inverse, the matrix version of dividing.">
+  <div class="eyebrow">Step 1 · five cars, three unknowns, one line</div>
+  <h2>ŷ = X b</h2>
+  <div class="grid2" style="grid-template-columns:1.25fr 1fr;gap:22px;align-items:center">
+    <div class="eqrow"><div class="mxc"><div class="mxl">ŷ (5 × 1)</div><table class="mx" style="font-size:17px"><tr><td>ŷ<sub>A</sub></td></tr><tr><td>ŷ<sub>B</sub></td></tr><tr><td>ŷ<sub>C</sub></td></tr><tr><td>ŷ<sub>D</sub></td></tr><tr><td>ŷ<sub>E</sub></td></tr></table></div><b>=</b><div class="mxc"><div class="mxl">X (5 × 3)</div><table class="mx" style="font-size:17px"><tr><td>1</td><td>2</td><td>7</td></tr><tr><td>1</td><td>4</td><td>3</td></tr><tr><td>1</td><td>6</td><td>10</td></tr><tr><td>1</td><td>8</td><td>6</td></tr><tr><td>1</td><td>10</td><td>14</td></tr></table></div><b>·</b><div class="mxc"><div class="mxl">b (3 × 1)</div><table class="mx" style="font-size:17px"><tr><td>b₀</td></tr><tr><td>b₁</td></tr><tr><td>b₂</td></tr></table></div><span style="width:14px"></span><div class="mxc"><div class="mxl">y</div><table class="mx" style="font-size:17px"><tr><td>20</td></tr><tr><td>19</td></tr><tr><td>13.5</td></tr><tr><td>14.5</td></tr><tr><td>8</td></tr></table></div></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="padding:10px 14px"><p style="font-size:16px">Column 1 of X is all <b>1s</b>: it carries b₀. Row A: ŷ = 1·b₀ + 2·b₁ + 7·b₂.</p></div>
+      <div class="card" style="background:var(--marker);border-color:var(--ink)"><span class="tag" style="color:var(--ink)">Least squares gives the normal equation</span><p class="mono" style="font-size:21px">(XᵀX) b = Xᵀy<br>b = (XᵀX)⁻¹ Xᵀy</p></div>
+      <div class="card" style="padding:10px 14px"><p style="font-size:15px"><b>Xᵀ</b> = X turned on its side (rows ↔ columns). <b>(XᵀX)⁻¹</b> = the inverse: the matrix version of dividing.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 2 · four steps: write, multiply, invert, multiply</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Step 2: XᵀX and Xᵀy" data-notes="Matrix multiplication rule: entry (i, j) is row i of the first matrix times column j of the second, pair by pair, then add. Xᵀ is 3 × 5 and X is 5 × 3, so XᵀX is 3 × 3. Work two entries on the board: entry (2,3) is row 'age' times column 'km': 2·7 + 4·3 + 6·10 + 8·6 + 10·14 = 274. Entry (1,1) is 1+1+1+1+1 = 5, the number of cars. XᵀX is symmetric. Xᵀy is 3 × 1: row of Xᵀ times the price column.">
+  <div class="eyebrow">Step 2 · multiply · entry (i, j) = row i · column j, pair by pair, then add</div>
+  <h2>XᵀX and Xᵀy</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.15fr;gap:20px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+      <div class="mxc"><div class="mxl">Xᵀ (3 × 5): rows of X become columns</div><table class="mx" style="font-size:15px"><tr><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr><tr><td>2</td><td>4</td><td>6</td><td>8</td><td>10</td></tr><tr><td>7</td><td>3</td><td>10</td><td>6</td><td>14</td></tr></table></div>
+      <div class="eqrow"><div class="mxc"><div class="mxl">XᵀX (3 × 3)</div><table class="mx" style="font-size:17px"><tr><td>5</td><td>30</td><td>40</td></tr><tr><td>30</td><td>220</td><td>274</td></tr><tr><td>40</td><td>274</td><td>390</td></tr></table></div><span style="width:10px"></span><div class="mxc"><div class="mxl">Xᵀy (3 × 1)</div><table class="mx" style="font-size:17px"><tr><td>75</td></tr><tr><td>393</td></tr><tr><td>531</td></tr></table></div></div>
+      <p style="font-size:14.5px;color:var(--muted)">XᵀX is symmetric: entry (i, j) = entry (j, i).</p>
+    </div>
+    <table class="ht" style="font:13.5px var(--f-mono)"><tr><th>Entry</th><th>row · column, added</th><th>=</th></tr>
+      <tr><td>(1,1)</td><td style="text-align:left">1+1+1+1+1</td><td><b>5</b></td></tr>
+      <tr><td>(1,2)</td><td style="text-align:left">2+4+6+8+10</td><td><b>30</b></td></tr>
+      <tr><td>(1,3)</td><td style="text-align:left">7+3+10+6+14</td><td><b>40</b></td></tr>
+      <tr><td>(2,2)</td><td style="text-align:left">2·2+4·4+6·6+8·8+10·10</td><td><b>220</b></td></tr>
+      <tr><td>(2,3)</td><td style="text-align:left">2·7+4·3+6·10+8·6+10·14</td><td><b>274</b></td></tr>
+      <tr><td>(3,3)</td><td style="text-align:left">7·7+3·3+10·10+6·6+14·14</td><td><b>390</b></td></tr>
+      <tr style="background:#FFF6CC"><td>y₁</td><td style="text-align:left">20+19+13.5+14.5+8</td><td><b>75</b></td></tr>
+      <tr style="background:#FFF6CC"><td>y₂</td><td style="text-align:left">2·20+4·19+6·13.5+8·14.5+10·8</td><td><b>393</b></td></tr>
+      <tr style="background:#FFF6CC"><td>y₃</td><td style="text-align:left">7·20+3·19+10·13.5+6·14.5+14·8</td><td><b>531</b></td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 2 · (2,1) = (1,2), (3,1) = (1,3), (3,2) = (2,3)</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Step 3: the inverse" data-notes="To divide by a matrix we multiply by its inverse. For a 3 × 3: (a) cofactors: delete a row and a column, take the 2 × 2 determinant p·s − q·r, and flip the sign on the checkerboard pattern; (b) the determinant: row 1 times its cofactors, added, = 8220; it is not 0, so the inverse exists; (c) the adjugate is the cofactor matrix flipped over its diagonal, here the same because it is symmetric; (d) inverse = adjugate divided by the determinant. Students only need to follow this once; the computer does it afterwards.">
+  <div class="eyebrow">Step 3 · invert XᵀX · (XᵀX)⁻¹ = adj(XᵀX) / det(XᵀX)</div>
+  <h2>Cofactors, determinant, inverse</h2>
+  <div class="grid2" style="grid-template-columns:1.15fr 1fr;gap:18px;align-items:start">
+    <div class="card math" style="gap:4px"><span class="tag">a · cofactors (2 × 2 determinant: p·s − q·r, sign + − +)</span>
+      <p class="mono" style="font-size:14.5px;white-space:pre">C₁₁ = +(220·390 − 274·274) = 85800 − 75076 = 10724
+C₁₂ = −(30·390 − 274·40)  = −(11700 − 10960) =  −740
+C₁₃ = +(30·274 − 220·40)  = 8220 − 8800      =  −580
+C₂₂ = +(5·390 − 40·40)    = 1950 − 1600      =   350
+C₂₃ = −(5·274 − 30·40)    = −(1370 − 1200)   =  −170
+C₃₃ = +(5·220 − 30·30)    = 1100 − 900       =   200</p>
+      <span class="tag" style="margin-top:6px">b · determinant (row 1 × its cofactors)</span>
+      <p class="mono" style="font-size:14.5px">det = 5·10724 + 30·(−740) + 40·(−580)<br>    = 53620 − 22200 − 23200 = <b>8220</b> ≠ 0 ✓</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+      <span class="tag">c · adjugate (symmetric, so the same)  ·  d · divide by det</span>
+      <div class="eqrow"><span class="mono" style="font-size:16px">(XᵀX)⁻¹ = <sup>1</sup>⁄<sub>8220</sub></span><table class="mx" style="font-size:17px"><tr><td>10724</td><td>−740</td><td>−580</td></tr><tr><td>−740</td><td>350</td><td>−170</td></tr><tr><td>−580</td><td>−170</td><td>200</td></tr></table></div>
+      <div class="eqrow"><span class="mono" style="font-size:16px">≈</span><table class="mx" style="font-size:15px"><tr><td>1.3046</td><td>−0.0900</td><td>−0.0706</td></tr><tr><td>−0.0900</td><td>0.0426</td><td>−0.0207</td></tr><tr><td>−0.0706</td><td>−0.0207</td><td>0.0243</td></tr></table></div>
+      <p style="font-size:14.5px;color:var(--muted)">Check: XᵀX · (XᵀX)⁻¹ = identity matrix I.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 2 · students follow this once; afterwards the computer inverts</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Step 4: b = (XᵀX)⁻¹ Xᵀy" data-notes="Last multiplication: the inverse times Xᵀy. Trick: multiply the whole-number adjugate by Xᵀy first and divide by 8220 only once at the end, so there is no rounding. Row 1 gives 205,500 / 8220 = 25, row 2 gives −8220 / 8220 = −1, row 3 gives −4110 / 8220 = −0.5. The model is ŷ = 25 − 1·age − 0.5·km.">
+  <div class="eyebrow">Step 4 · multiply · each row of adj(XᵀX) · Xᵀy, then ÷ 8220</div>
+  <h2>b = (XᵀX)⁻¹ Xᵀy</h2>
+  <div class="card math" style="gap:6px">
+    <p class="mono" style="font-size:16.5px;white-space:pre">b₀ = [ 10724·75 + (−740)·393 + (−580)·531 ] / 8220
+   = [ 804300 − 290820 − 307980 ] / 8220 = 205500 / 8220 = <b style="color:var(--blue)">25</b>
+b₁ = [ (−740)·75 + 350·393 + (−170)·531 ] / 8220
+   = [ −55500 + 137550 − 90270 ] / 8220  =  −8220 / 8220 = <b style="color:var(--blue)">−1</b>
+b₂ = [ (−580)·75 + (−170)·393 + 200·531 ] / 8220
+   = [ −43500 − 66810 + 106200 ] / 8220  =  −4110 / 8220 = <b style="color:var(--blue)">−0.5</b></p>
+  </div>
+  <div class="grid2" style="gap:14px;margin-top:12px">
+    <div class="card" style="background:var(--marker);border-color:var(--ink)"><span class="tag" style="color:var(--ink)">The model</span><p class="mono" style="font-size:26px">ŷ = 25 − 1·age − 0.5·km</p></div>
+    <div class="card"><span class="tag">Read it</span><p style="font-size:17px">Same km: each year costs <b>1 lakh</b>. Same age: each 10,000 km cost <b>0.5 lakh</b>. A "new" car with 0 km: 25 lakh.</p></div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 2 · whole numbers first, divide once: no rounding errors</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Check: predictions, MAE and R²" data-notes="Check the result: multiply X by b to get ŷ for every car. Now use the model on the five cars, find the errors, then the metrics from Lab 05. MAE = 2.0 / 5 = 0.4 lakh. R² = 1 − SSE/SST = 1 − 1.0/92.5 = 0.989, where SST = Σd_y² = 92.5 is the error of always guessing the average 15. Compare with age only (the same normal equation with a 2 × 2 matrix): b₁ = −1.425, MAE 1.40, R² 0.878. Adding km cut the typical miss from 1.4 to 0.4 lakh.">
+  <div class="eyebrow">Check · ŷ = Xb, then Lab 05's metrics</div>
+  <h2>ŷ = 25 − 1·age − 0.5·km</h2>
+  <div class="grid2" style="grid-template-columns:1.55fr 1fr;gap:18px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="card formula" style="padding:8px 14px"><p class="mono" style="font-size:16px">ŷ = X b: each row of X · [25, −1, −0.5]</p></div>
+      <table class="ht" style="font:14.5px var(--f-mono)"><tr><th>Car</th><th>x₁</th><th>x₂</th><th>y</th><th>ŷ = 25 − x₁ − 0.5x₂</th><th>e = y − ŷ</th><th>|e|</th><th>e²</th></tr><tr><td>A</td><td>2</td><td>7</td><td>20</td><td>25 − 2 − 3.5 = <b>19.5</b></td><td>0.5</td><td>0.5</td><td>0.25</td></tr><tr><td>B</td><td>4</td><td>3</td><td>19</td><td>25 − 4 − 1.5 = <b>19.5</b></td><td>−0.5</td><td>0.5</td><td>0.25</td></tr><tr><td>C</td><td>6</td><td>10</td><td>13.5</td><td>25 − 6 − 5 = <b>14</b></td><td>−0.5</td><td>0.5</td><td>0.25</td></tr><tr><td>D</td><td>8</td><td>6</td><td>14.5</td><td>25 − 8 − 3 = <b>14</b></td><td>0.5</td><td>0.5</td><td>0.25</td></tr><tr><td>E</td><td>10</td><td>14</td><td>8</td><td>25 − 10 − 7 = <b>8</b></td><td>0</td><td>0</td><td>0</td></tr><tr style="font-weight:700;background:#FFF6CC"><td colspan="6" style="text-align:right">Σ</td><td>2.0</td><td>1.0</td></tr></table>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="background:var(--marker);border-color:var(--ink)"><span class="tag" style="color:var(--ink)">Age + km</span><p class="mono" style="font-size:16px">MAE = 2.0 / 5 = <b>0.40 lakh</b><br>R² = 1 − 1.0 / 92.5 = <b>0.989</b></p></div>
+      <div class="card"><span class="tag">Age only (same method, 2 × 2)</span><p class="mono" style="font-size:15px">b₁ = −1.425, b₀ = 23.55<br>MAE = <b>1.40 lakh</b> · R² = <b>0.878</b></p></div>
+      <p style="font-size:15px">SST = Σd_y² = 92.5: the error of always guessing ȳ = 15.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 2 · adding km cut the typical miss from 1.4 to 0.4 lakh</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Why matrices?" data-notes="Why do we use matrices at all? Because the recipe never changes. One feature: XᵀX is 2 × 2. Two features: 3 × 3, today. Our lab model with 8 features: 9 × 9. Inverting a 9 × 9 by hand would take hours, but the formula b = (XᵀX)⁻¹ Xᵀy is exactly the same, and the computer does it in one line. scikit-learn's LinearRegression solves this least-squares problem inside fit(). Lab 05's b₁ = S_xy / S_xx is this same formula for a 2 × 2.">
+  <div class="eyebrow">One recipe for any number of features</div>
+  <h2>Why matrices? The formula never changes</h2>
+  <div class="grid2" style="gap:20px;align-items:start">
+    <table class="ht" style="font:16px var(--f-mono)"><tr><th>Features</th><th>Size of XᵀX</th><th>By hand?</th></tr>
+      <tr><td>1 (Lab 05)</td><td>2 × 2</td><td class="ok">easy</td></tr>
+      <tr class="win"><td>2 (today)</td><td>3 × 3</td><td class="ok">yes, once</td></tr>
+      <tr><td>3</td><td>4 × 4</td><td>slow</td></tr>
+      <tr><td>8 (the lab)</td><td>9 × 9</td><td class="no">no: computer</td></tr></table>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="background:var(--marker);border-color:var(--ink)"><p class="mono" style="font-size:22px">b = (XᵀX)⁻¹ Xᵀy</p><p style="font-size:15px">Same line for 1, 2 or 100 features. Only the size of the matrices grows.</p></div>
+      <pre class="code" style="font-size:14px">X = np.<span class="f">c_</span>[np.<span class="f">ones</span>(<span class="n">5</span>), age, km]
+b = np.linalg.<span class="f">inv</span>(X.T <span class="k">@</span> X) <span class="k">@</span> X.T <span class="k">@</span> y
+<span class="c"># array([25. , -1. , -0.5])</span>
+<span class="f">LinearRegression</span>().<span class="f">fit</span>(X, y)  <span class="c"># does this inside</span></pre>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 2 · @ is matrix multiplication in NumPy</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Same method on real ads" data-notes="Task 2: the same four steps on 575 real Corolla GLI training ads: build X with a column of 1s, multiply, invert, multiply. The matrices are only 3 × 3 again, but the numbers are big, so NumPy does the arithmetic. scikit-learn gives the same three numbers. Read the result: −0.99 lakh per year with km fixed, −0.0115 lakh per 1,000 km with age fixed, about 1.15 lakh per 100,000 km.">
+  <div class="eyebrow">Task 2 · real Corolla GLI ads (575 training ads) · km in thousands</div>
+  <h2>Normal equation in NumPy = scikit-learn</h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card"><span class="tag">NumPy · the four steps</span><pre class="code" style="font-size:14px">X = np.<span class="f">c_</span>[np.<span class="f">ones</span>(<span class="f">len</span>(X_train)), X_train]  <span class="c"># 1 · write</span>
+XtX = X.T <span class="k">@</span> X                               <span class="c"># 2 · multiply</span>
+Xty = X.T <span class="k">@</span> y_train
+inv = np.linalg.<span class="f">inv</span>(XtX)                     <span class="c"># 3 · invert</span>
+b = inv <span class="k">@</span> Xty                                 <span class="c"># 4 · multiply</span>
+<span class="c"># [23.6805, -0.9899, -0.0115]</span></pre></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card"><span class="tag">scikit-learn</span><pre class="code" style="font-size:14px">two = <span class="f">LinearRegression</span>().<span class="f">fit</span>(X_train, y_train)
+<span class="c"># 23.6805, [-0.9899, -0.0115]  same</span></pre></div>
+      <div class="card"><span class="tag">b_Age = −0.99</span><p style="font-size:16px">Same km: each extra year costs <b>0.99 lakh</b>.</p></div>
+      <div class="card"><span class="tag">b_KM_k = −0.0115</span><p style="font-size:16px">Same age: 1,000 km cost 0.0115 lakh, <b>1.15 lakh per 100,000 km</b>.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 2 · Task 2</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="When features move together" data-notes="Real data, Task 3. Alone, km looks expensive: 5.75 lakh per 100,000 km. With age in the model it drops to 1.15. Why? In real ads age and km are strongly related (r = 0.69): high-km cars are also old cars. Alone, km takes the blame for age. Together, each feature gets only its own share. This is called multicollinearity. A little is normal.">
+  <div class="eyebrow">Real Corolla GLI ads · r(age, km) = 0.69 · Task 3</div>
+  <h2>Correlated features share the credit</h2>
+  <table class="ht cmp" style="font:16px var(--f-mono)">
+    <tr><th>Features</th><th>Coefficients</th><th>Test MAE</th><th>Test R²</th></tr>
+    <tr><td>Age</td><td>−1.113 per year</td><td>1.054</td><td>0.874</td></tr>
+    <tr><td>KM_k</td><td>−0.0575 per 1,000 km</td><td>2.100</td><td>0.440</td></tr>
+    <tr class="win"><td>Age + KM_k</td><td>−0.990 · −0.0115</td><td>1.033</td><td>0.876</td></tr>
+  </table>
+  <div class="grid2" style="gap:14px">
+    <button class="flip no"><span class="q">Why does km drop from −0.0575 to −0.0115?</span><span class="hint">reveal</span><span class="verdict">Alone, km took age's blame</span><span class="a">High-km cars are also old. With age in, km keeps only its own effect.</span></button>
+    <button class="flip yes"><span class="q">Why did MAE improve so little?</span><span class="hint">reveal</span><span class="verdict">km repeats what age says</span><span class="a">Most of km's information is already in age.</span></button>
+    
+  </div>
+  <div class="foot"><span>Lab 06 · Part 2 · Task 3</span><span class="sn"></span></div>
+</section>
+
+<section class="slide dark" data-title="Part 3: Text features" data-notes="Part three: the car model is text. A model can only multiply numbers. How do we turn names into numbers without telling lies?">
+  <div style="margin:auto 0;display:flex;align-items:flex-end;gap:48px">
+    <div class="big-num">03</div>
+    <div style="display:flex;flex-direction:column;gap:14px;padding-bottom:14px"><div class="eyebrow">Part three</div><h1>Text features</h1><p class="lead">"Civic" is not a number: one-hot encoding</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Names are not amounts" data-notes="The first idea most people have: number the models, Alto 1, Mehran 2, Civic 3. Ask the class what the model will think. It will treat the codes as amounts: a Civic is three Altos, the step from Alto to Mehran equals the step from Mehran to Civic, and price must rise in a straight line through Alto, Mehran, Civic. None of that is true; the numbers are only name tags. Swap the codes and the model learns something different, which shows the codes are arbitrary.">
+  <div class="eyebrow">The wrong way first · predict, then reveal</div>
+  <h2>Why not just number the models?</h2>
+  <div class="grid2" style="grid-template-columns:0.9fr 1.3fr;gap:24px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <table class="ht" style="font:18px var(--f-mono)"><tr><th>Model</th><th>Code</th></tr><tr><td>Alto</td><td>1</td></tr><tr><td>Mehran</td><td>2</td></tr><tr><td>Civic</td><td>3</td></tr></table>
+      <p class="mono" style="font-size:15px">price = b₀ + b₁·age + b₂·<b>code</b></p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="flip no"><span class="q">What does the model now believe about a Civic?</span><span class="hint">click to reveal</span><span class="verdict">"A Civic = 3 Altos"</span><span class="a">It multiplies the code: Civic gets 3 × b₂, Alto 1 × b₂.</span></button>
+      <button class="flip no"><span class="q">And about the order?</span><span class="hint">click to reveal</span><span class="verdict">Alto → Mehran → Civic in equal steps</span><span class="a">Price must change by the same b₂ for each step. A Mehran is not "between" an Alto and a Civic.</span></button>
+      <div class="card" style="background:var(--ink);color:#fff;border-color:var(--ink)"><p style="font-size:17px">The codes are <b style="color:var(--marker)">name tags, not amounts</b>. Swap them (Civic = 1) and the model learns something else.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 3</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="One yes/no column per model" data-notes="The right way: ask a separate yes/no question for each model. Is it a Mehran? Is it a Civic? 1 for yes, 0 for no. Each row has exactly one 1, the hot one, hence the name. Think of a form with tick boxes: each car ticks one box. Why no is_Alto column? If both answers are 0, it must be an Alto, so that column would add nothing. The model left out is the baseline. Keeping all of them would make the columns always add up to 1, a copy of the column of 1s in X, and then XᵀX cannot be inverted: the dummy variable trap. drop_first=True removes one.">
+  <div class="eyebrow">The right way · one-hot encoding</div>
+  <h2>One yes/no column per model</h2>
+  <div class="grid2" style="grid-template-columns:1.2fr 1fr;gap:22px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <table class="ht oh" style="font:16px var(--f-mono)"><tr><th>Car</th><th>Model</th><th>is_Mehran</th><th>is_Civic</th></tr>
+        <tr><td>1</td><td>Alto</td><td>0</td><td>0</td></tr>
+        <tr><td>2</td><td>Mehran</td><td class="one">1</td><td>0</td></tr>
+        <tr><td>3</td><td>Civic</td><td>0</td><td class="one">1</td></tr>
+        <tr><td>4</td><td>Mehran</td><td class="one">1</td><td>0</td></tr></table>
+      <p style="font-size:15px;color:var(--muted)">Each row has <b>one</b> 1, the "hot" one. Like a form: ☐ Mehran ☐ Civic, tick one box.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="flip yes"><span class="q">Where is the is_Alto column?</span><span class="hint">click to reveal</span><span class="verdict">Not needed: 0, 0 = Alto</span><span class="a">The left-out model is the <b>baseline</b>. Every other model is compared with it.</span></button>
+      <button class="flip no"><span class="q">What if we keep all three columns?</span><span class="hint">click to reveal</span><span class="verdict">The dummy variable trap</span><span class="a">They always add up to 1, a copy of X's column of 1s. XᵀX can't be inverted. drop_first=True fixes it.</span></button>
+      <div class="card" style="padding:10px 14px"><p style="font-size:15.5px">Yes/no features need one column only: <code>CNG = 1</code> or 0, <code>Karachi = 1</code> or 0.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 3 · Task 5</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="The 0s and 1s switch terms on and off" data-notes="Worked example with easy, illustrative numbers. For three 5-year-old cars, put the 0s and 1s into the equation. For the Alto both model terms are switched off: 10.5 lakh. For the Mehran the −3 is switched on: 7.5. For the Civic the +9 is switched on: 19.5. So each model coefficient means: how many lakh more or less than the baseline, an Alto, with the same age. In the real lab model the Civic coefficient is +8.93.">
+  <div class="eyebrow">Worked example · illustrative numbers · three 5-year-old cars</div>
+  <h2>price = 14 − 0.7·age − 3·is_Mehran + 9·is_Civic</h2>
+  <table class="ht" style="font:18px var(--f-mono)">
+    <tr><th>Car</th><th>is_Mehran</th><th>is_Civic</th><th>Calculation</th><th>Price</th></tr>
+    <tr><td>Alto</td><td>0</td><td>0</td><td style="text-align:left">14 − 0.7×5 − 3×<b>0</b> + 9×<b>0</b></td><td><b>10.5 lakh</b></td></tr>
+    <tr><td>Mehran</td><td class="one">1</td><td>0</td><td style="text-align:left">14 − 0.7×5 − 3×<b>1</b> + 9×<b>0</b></td><td><b>7.5 lakh</b></td></tr>
+    <tr><td>Civic</td><td>0</td><td class="one">1</td><td style="text-align:left">14 − 0.7×5 − 3×<b>0</b> + 9×<b>1</b></td><td><b>19.5 lakh</b></td></tr>
+  </table>
+  <div class="grid3" style="gap:14px;margin-top:12px">
+    <div class="card"><span class="tag">is_Civic = +9</span><p style="font-size:16.5px">A Civic is <b>9 lakh dearer</b> than an Alto of the same age.</p></div>
+    <div class="card"><span class="tag">is_Mehran = −3</span><p style="font-size:16.5px">A Mehran is <b>3 lakh cheaper</b> than an Alto of the same age.</p></div>
+    <div class="card" style="background:var(--marker);border-color:var(--ink)"><span class="tag" style="color:var(--ink)">Real lab model</span><p style="font-size:16.5px">Model_Civic = <b>+8.93</b>, Model_Mehran VXR = <b>−2.98</b> (vs Alto).</p></div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 3 · each model coefficient = "lakh more or less than the baseline"</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="In code: Model is replaced" data-notes="In code it is one line. get_dummies removes the text column Model and puts the 0/1 columns in its place, so the original column is not used in training, but none of its information is lost. drop_first drops the baseline, dtype=int gives 0/1 instead of True/False. The trap students fall into: a new car must be converted the same way and have exactly the training columns in the same order, so use reindex with fill_value=0. Otherwise scikit-learn stops with a column mismatch.">
+  <div class="eyebrow">pandas · one line · Task 5 and Task 7</div>
+  <h2>get_dummies replaces the Model column</h2>
+  <div class="grid2" style="gap:18px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="eqrow" style="align-items:flex-start">
+        <div class="mxc"><div class="mxl">before</div><table class="ht" style="font:14.5px var(--f-mono)"><tr><th>Age</th><th>Model</th></tr><tr><td>5</td><td>Alto</td></tr><tr><td>5</td><td>Mehran</td></tr><tr><td>5</td><td>Civic</td></tr></table></div>
+        <b style="align-self:center">→</b>
+        <div class="mxc"><div class="mxl">after (goes into training)</div><table class="ht oh" style="font:14.5px var(--f-mono)"><tr><th>Age</th><th>Model_Mehran</th><th>Model_Civic</th></tr><tr><td>5</td><td>0</td><td>0</td></tr><tr><td>5</td><td class="one">1</td><td>0</td></tr><tr><td>5</td><td>0</td><td class="one">1</td></tr></table></div>
+      </div>
+      <pre class="code" style="font-size:13.5px">X = pd.<span class="f">get_dummies</span>(cars[[<span class="s">"Age"</span>, <span class="s">"Model"</span>]], columns=[<span class="s">"Model"</span>],
+                   drop_first=<span class="k">True</span>, dtype=<span class="f">int</span>)</pre>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="padding:10px 14px"><p style="font-size:16px">The text column <b>Model</b> is gone, replaced by 0/1 columns. Nothing is lost: each car's model can still be read from them.</p></div>
+      <div class="card" style="border:2px solid var(--no)"><span class="tag">Predicting a new car</span><pre class="code" style="font-size:13px">new = pd.<span class="f">DataFrame</span>({<span class="s">"Age"</span>: [<span class="n">4</span>], <span class="s">"Model"</span>: [<span class="s">"Civic"</span>]})
+new_X = pd.<span class="f">get_dummies</span>(new, columns=[<span class="s">"Model"</span>], dtype=<span class="f">int</span>)
+new_X = new_X.<span class="f">reindex</span>(columns=X.columns, fill_value=<span class="n">0</span>)
+model.<span class="f">predict</span>(new_X)</pre><p style="font-size:14.5px">Same columns, same order as training. Without <code>reindex</code>: column-mismatch error.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 3 · Tasks 5 and 7</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="A Civic is not a Mehran" data-notes="Interactive, real test ads from the six cars. Click 'Age only': one line for all cars, R² 0.54, MAE 3.1 lakh. Click 'All features': each model gets its own line, all with the same slope but a different height. That is exactly what the five 0/1 model columns do: they shift the line up or down. Test R² jumps to 0.90 and MAE falls to 1.24 lakh. Note the same slope for every model: that is an assumption of this model, and we will see it fail for new Civics.">
+  <div class="eyebrow">Interactive · six models, real test ads</div>
+  <h2>The model columns move the line up or down</h2>
+  <div class="grid2" style="grid-template-columns:1.45fr 1fr;gap:20px;align-items:start">
+    <div class="card" style="padding:8px"><svg id="sv-multi" viewBox="0 0 600 380" class="plot"></svg></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="row" style="gap:8px"><button class="btn" data-mv="one">Age only</button><button class="btn ghost" data-mv="many">All features</button></div>
+      <div class="card" style="gap:4px;padding:12px 16px"><p class="mono" id="mv-eq" style="font-size:14px"></p><p class="mono" id="mv-m" style="font-size:17px"></p></div>
+      <div class="lgd" id="mv-lgd"></div>
+      <p id="mv-say" style="font-size:16px"></p>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 3 · 270 sampled test ads shown · Task 6</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Price calculator" data-notes="Interactive: the fitted model from Task 6 as a calculator. Choose a model, year, mileage and fuel; every term of the equation is shown. Point out: the model is the biggest term; age next; 100,000 km costs about 1.2 lakh; CNG almost nothing. Ask: does that match the market?">
+  <div class="eyebrow">Interactive · the fitted model from Task 6</div>
+  <h2>What is my car worth?</h2>
+  <div class="grid2" style="grid-template-columns:1fr 1.25fr;gap:24px;align-items:start">
+    <div class="card fb" style="gap:12px">
+      <label><span>Model</span><select id="pc-m"><option>Alto</option><option>Mehran VXR</option><option selected>Cultus VXR</option><option>City IVTEC</option><option>Civic</option><option>Corolla GLI</option></select></label>
+      <label><span>Year <b id="pc-yv"></b> (age <b id="pc-av"></b>)</span><input type="range" id="pc-y" min="2005" max="2018" step="1" value="2015"></label>
+      <label><span>KMs driven <b id="pc-kv"></b></span><input type="range" id="pc-k" min="5000" max="200000" step="5000" value="60000"></label>
+      <label><span>Fuel</span><select id="pc-f"><option>Petrol</option><option>CNG</option></select></label>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <pre class="code" id="pc-eq" style="font-size:14px;white-space:pre-wrap"></pre>
+      <div class="card" style="background:var(--marker);border-color:var(--ink);flex-direction:row;align-items:baseline;justify-content:space-between"><span class="tag" style="color:var(--ink)">predicted price</span><b id="pc-out" style="font:800 40px var(--f-display)"></b></div>
+      <p style="font-size:15px;color:var(--muted)">Test MAE = 1.24 lakh: a typical estimate is off by about ±1.2 lakh. Only for 2005–2018 and these six models.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 3 · LinearRegression on 3,062 training ads</span><span class="sn"></span></div>
+</section>
+
+<section class="slide dark" data-title="Part 4: Did it help?" data-notes="Part four: proving it on data the model has not seen.">
+  <div style="margin:auto 0;display:flex;align-items:flex-end;gap:48px">
+    <div class="big-num">04</div>
+    <div style="display:flex;flex-direction:column;gap:14px;padding-bottom:14px"><div class="eyebrow">Part four</div><h1>Did the extra features help?</h1><p class="lead">Same test ads, fair comparison, honest metrics</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Simple vs multiple" data-notes="Task 6b. Same split, same 766 test ads, so the comparison is fair. Adding the right features cut the typical error from 3.1 to 1.2 lakh, by 60 percent. Read the coefficients: the car model matters most; age costs 0.68 lakh a year; 100,000 km cost 1.2 lakh; CNG almost nothing once the rest is known. Careful: KM_k's −0.0118 looks tiny only because it is per 1,000 km. Coefficient sizes depend on units, so don't compare them directly.">
+  <div class="eyebrow">Same 766 test ads, same split · Task 6</div>
+  <h2>Age only vs all features</h2>
+  <table class="ht cmp" style="font:16px var(--f-mono)">
+    <tr><th>Model</th><th>Features</th><th>Test MAE</th><th>Test RMSE</th><th>Test R²</th></tr>
+    <tr><td>Simple</td><td>Age</td><td>3.08 lakh</td><td>3.88</td><td>0.54</td></tr>
+    <tr class="win"><td>Multiple</td><td>Age, KM_k, CNG, 5 model columns</td><td>1.24 lakh</td><td>1.83</td><td>0.90</td></tr>
+  </table>
+  <div class="grid3" style="gap:14px">
+    <div class="card"><span class="tag">Biggest effect</span><p style="font-size:16px">The <b>model</b>, vs an Alto: Civic +8.9, Corolla +6.8, City +5.2, Cultus +0.3, Mehran −3.0 lakh.</p></div>
+    <div class="card"><span class="tag">Age and km</span><p style="font-size:16px"><b>−0.68 lakh per year</b> and <b>−1.2 lakh per 100,000 km</b>, each with the others fixed.</p></div>
+    <div class="card"><span class="tag">Units warning</span><p style="font-size:16px">KM_k = −0.0118 looks tiny only because it is <b>per 1,000 km</b>. Don't compare coefficient sizes across units.</p></div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 4 · Task 6</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="MAE or R²?" data-notes="A common question: is R² needed, or is MAE enough? MAE answers 'how far off, in lakh?', the number a buyer understands. R² answers 'how much better than guessing the average price?', a score without units. Why keep both: an MAE of 1.2 lakh is excellent for a 20-lakh Civic but poor for a 6-lakh Mehran; R² does not depend on the price level, so it tells you whether 1.2 is good. In this lab both point the same way. Rule: report MAE first, R² second, both on the test set.">
+  <div class="eyebrow">Two questions, two numbers · both on the test set</div>
+  <h2>MAE or R²? Use both, for different questions</h2>
+  <div class="grid2" style="gap:16px">
+    <div class="card" style="border:2px solid var(--ink)"><span class="tag">MAE · "how far off?"</span><p style="font-size:18px">In <b>lakh</b>. The typical miss.<br>"Our estimate is usually within <b>1.2 lakh</b>."</p><p style="font-size:15px;color:var(--muted)">For the car buyer, the manager, the report.</p></div>
+    <div class="card"><span class="tag">R² · "how much better than guessing?"</span><p style="font-size:18px"><b>No units</b>, 0 to 1.<br>"The model removes <b>90 %</b> of the error of guessing the average price."</p><p style="font-size:15px;color:var(--muted)">Tells you if an MAE is good, whatever the price level.</p></div>
+  </div>
+  <table class="ht cmp" style="font:16px var(--f-mono);margin-top:12px">
+    <tr><th>Same MAE = 1.2 lakh, for …</th><th>Typical price</th><th>Is 1.2 lakh good?</th></tr>
+    <tr><td>Civic</td><td>about 20 lakh</td><td class="ok">yes, a small miss</td></tr>
+    <tr><td>Mehran</td><td>about 6 lakh</td><td class="no">no, a 20 % miss</td></tr>
+  </table>
+  <div class="card" style="background:var(--marker);border-color:var(--ink);margin-top:auto"><p style="font-size:18px"><b>Rule for this course:</b> report <b>MAE first</b> (in lakh), <b>R² second</b>. MAE alone does not tell you whether the error is big or small for that data.</p></div>
+  <div class="foot"><span>Lab 06 · Part 4 · Task 6</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Spot the trap" data-notes="Card 1: without drop_first the six model columns add to 1, a copy of the column of 1s in X: the dummy variable trap, and XᵀX cannot be inverted. Card 2: −0.0118 is per 1,000 km; per 100,000 km it is 1.2 lakh, almost two years of age. Card 3: R² is the share of the guessing error that is removed, not the share of correct predictions; use MAE for how far off.">
+  <div class="eyebrow">Spot the trap · predict, then reveal · three classic mistakes</div>
+  <div class="grid3" style="gap:12px">
+    
+    <div class="card"><pre class="code" style="font-size:14px">pd.<span class="f">get_dummies</span>(cars,
+    columns=[<span class="s">"Model"</span>])
+<span class="c"># all six model columns kept</span></pre><button class="flip no"><span class="q">Problem?</span><span class="hint">reveal</span><span class="verdict">Dummy variable trap</span><span class="a">The six columns add up to 1, copying the intercept. Use drop_first=True.</span></button></div>
+    <div class="card"><pre class="code" style="font-size:14px"><span class="c"># KM_k coefficient = -0.0118</span>
+<span class="c"># so mileage hardly matters?</span></pre><button class="flip no"><span class="q">True?</span><span class="hint">reveal</span><span class="verdict">No: check the units</span><span class="a">Per 1,000 km. 100,000 km costs 1.2 lakh, almost two years of age.</span></button></div>
+    <div class="card"><pre class="code" style="font-size:14px"><span class="c"># test R² = 0.90, so 90 % of</span>
+<span class="c"># the prices are predicted right?</span></pre><button class="flip no"><span class="q">True?</span><span class="hint">reveal</span><span class="verdict">No: R² is not accuracy</span><span class="a">90 % of the guessing error is removed. The typical miss is MAE ≈ 1.2 lakh.</span></button></div>
+  </div>
+  <div class="foot"><span>Lab 06 · Part 4</span><span class="sn"></span></div>
+</section>
+
+<section class="slide dark" data-title="Section: Lab 06 tasks" data-notes="Section break. Share Lab06_Starter.ipynb and pakistan_used_cars_clean.csv.">
+  <div style="margin:auto 0;display:flex;align-items:flex-end;gap:48px">
+    <div class="big-num">06</div>
+    <div style="display:flex;flex-direction:column;gap:14px;padding-bottom:14px"><div class="eyebrow">Your turn</div><h1>Lab 06: price any of six cars</h1><p class="lead">Corolla GLI with age + km, then six models with one-hot encoding</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Lab 06 CLO & alignment" data-notes="CLO 7, which covers Labs 5 to 16: apply ML algorithms and assess their performance with appropriate metrics. C-3 Apply, PLO 4 Investigation. apply = build the multiple regression correctly: the normal equation b = (XᵀX)⁻¹Xᵀy, one-hot encoding, one split for all models; assess = test MAE and R², residuals; investigation = interpreting coefficients with 'holding fixed', the effect of correlated features and the model's limits.">
+  <div class="eyebrow">Lab 06 · outcome and how it is assessed</div>
+  <div class="grid2" style="grid-template-columns:1fr 1.15fr;gap:28px;flex:1">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <span class="pill y" style="align-self:flex-start;font-size:15px">CLO 7 · Cognitive · C-3 Apply · PLO 4 Investigation</span>
+      <p style="font:700 32px/1.25 var(--f-display)"><mark>Apply</mark> machine learning <mark>algorithms</mark> and <mark>assess their performance</mark> using appropriate <mark>evaluation metrics</mark>.</p>
+      <p style="font-size:17px;color:var(--muted)"><b>Tools:</b> Python 3.9+, NumPy, pandas, matplotlib, scikit-learn (Colab/Jupyter). <b>Files:</b> <code>Lab06_Starter.ipynb</code> + <code>pakistan_used_cars_clean.csv</code>.</p>
+    </div>
+    <div class="card" style="gap:10px;align-self:start"><span class="tag">CLO wording → what students do → rubric criterion</span>
+      <table style="font-size:15px">
+        <tr><th>CLO says</th><th>Evidence in Lab 06</th><th>Criterion</th></tr>
+        <tr><td><b>apply algorithms</b></td><td>Correct results for the 18 parts of Tasks 1–7</td><td class="lv">C1</td></tr>
+        <tr><td><b>apply</b> (implementation)</td><td>Normal equation coded in NumPy (column of 1s, XᵀX, Xᵀy, inverse) and matches sklearn; one-hot with drop_first; one split for every model; new rows reindexed</td><td class="lv">C2</td></tr>
+        <tr><td><b>assess performance · metrics</b></td><td>Test MAE, RMSE, R² for both models on the same split; MAE and R² explained; residuals and largest errors</td><td class="lv">C3</td></tr>
+        <tr><td>PLO 4 Investigation</td><td>Coefficients explained with "holding fixed" and units; correlated features; baseline; limits of the model; reflection</td><td class="lv">C4</td></tr>
+      </table></div>
+  </div>
+  <div class="foot"><span>Lab 06 · CLO</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Lab 06 tasks 1–4" data-notes="Part A, Tasks 1 to 3: the Corolla GLI from Lab 05 with a second feature, km. Task 2 is the normal equation from the lecture, the four steps in NumPy, checked with sklearn. Task 3 shows what happens to a coefficient when a correlated feature joins. Task 4 starts Part B: six popular cars.">
+  <div class="eyebrow">Lab 06 · 8 tasks, 18 parts · all on real OLX ads · Part A: Corolla GLI with two features</div>
+  <div class="grid2" style="gap:12px">
+    <div class="card task-c"><span class="tag">Task 1 · Corolla GLI with two features (a–c)</span><p>Filter as in Lab 05 + <code>KMs Driven</code> 1,000–300,000 · <code>KM_k</code> · correlation table · two scatter plots. Which feature matters more? Are they related?</p></div>
+    <div class="card task-c" style="border:2px solid var(--ink)"><span class="tag">Task 2 · Normal equation, the lecture steps (a–d)</span><p>Split 80/20 · X with a column of 1s · XᵀX and Xᵀy · b = (XᵀX)⁻¹Xᵀy with <code>np.linalg.inv</code> and <code>@</code> · <code>LinearRegression</code> gives the same (<code>np.allclose</code>). Explain b_Age and b_KM_k with "holding … fixed".</p></div>
+    <div class="card task-c"><span class="tag">Task 3 · One feature or two? (a)</span><p>Age only · KM_k only · Age + KM_k: coefficients, test MAE, test R² in one table. Why does km's coefficient shrink?</p></div>
+    <div class="card task-c"><span class="tag">Task 4 · Six popular cars (a–c)</span><p>Mehran VXR, Alto, Cultus VXR, City IVTEC, Civic, Corolla GLI · Cash, 2005–2018, Petrol/CNG · <code>KM_k</code>, <code>CNG</code> · ads and median price per model.</p></div>
+  </div>
+  <div class="card" style="margin-top:auto;background:var(--marker);border-color:var(--ink)"><p style="font-size:17px"><b>Self-checks:</b> 719 Corolla ads, r(age, km) = 0.69 · XᵀX[0,0] = 575 · b = [23.68, −0.990, −0.0115] · 3,828 ads for six cars.</p></div>
+  <div class="foot"><span>Lab 06 · Tasks</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Lab 06 tasks 5–8" data-notes="Part B. Task 5 one-hot encodes the model and makes one split used by every model, so the comparison is fair. Task 6 is the assessment core: coefficients, and a table comparing age only with all features on the same test set. Task 7 is residuals and predicting new cars, which needs reindex. Task 8 the reflection.">
+  <div class="eyebrow">Part B: six cars, one-hot encoding, a fair comparison</div>
+  <div class="grid2" style="gap:12px">
+    <div class="card task-c"><span class="tag">Task 5 · One-hot and the split (a–c)</span><p><code>pd.get_dummies(…, columns=["Model"], drop_first=True, dtype=int)</code> · first row of X · one 80/20 split for every model. Which model is the baseline?</p></div>
+    <div class="card task-c" style="border:2px solid var(--ink)"><span class="tag">Task 6 · Simple vs multiple (a–b)</span><p>Full model coefficients · one table on the same test set: Age only vs all features: test MAE, RMSE, R². Interpret Age, KM_k, CNG, Model_Civic, and the change in MAE and R².</p></div>
+    <div class="card task-c"><span class="tag">Task 7 · Residuals and predictions (a–c)</span><p>Residual plot · five largest errors · predict a 2016 Civic, a 2012 Mehran on CNG and a 2017 Cultus (<code>reindex</code>). Model or data mistakes? One hidden assumption.</p></div>
+    <div class="card task-c"><span class="tag">Task 8 · Reflection (Markdown)</span><p>Lab 05 vs Lab 06 · what "holding fixed" means · why drop one dummy · MAE or R²: which for whom.</p></div>
+  </div>
+  <div class="card" style="margin-top:auto;background:var(--marker);border-color:var(--ink)"><p style="font-size:17px"><b>Self-checks:</b> 3,062 / 766 split · age only: test MAE 3.08, R² 0.54 · all features: MAE 1.24, R² 0.90 · Model_Civic ≈ 8.93 · 2016 Civic ≈ 20.0 lakh.</p></div>
+  <div class="foot"><span>Lab 06 · Tasks</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Lab 06 rubric" data-notes="Same four criteria as Lab 05. C1 counts the 18 parts of Tasks 1 to 7. C2 is about implementing correctly: the normal equation matching sklearn, drop_first, one split shared by all models, reindexed new rows. C3 is the fair comparison on the same test set. C4 is the written answers.">
+  <div class="eyebrow">Lab 06 rubric · CLO 7 · C-3 Apply · PLO 4 · 4 criteria × 4 = 16 marks</div>
+  <table style="font-size:13.4px" class="rub">
+    <tr><th style="width:158px">Criterion</th><th>Excellent (4)</th><th>Good (3)</th><th>Satisfactory (2)</th><th>Needs Improvement (1)</th><th>Not Attempted (0)</th></tr>
+    <tr><td class="lv">C1 · Correctness of results<br><span class="cl">apply algorithms</span></td><td>≥ 90 % of the 18 parts in Tasks 1–7 correct (17–18)</td><td>75–89 % (14–16)</td><td>50–74 % (9–13)</td><td>25–49 % (5–8)</td><td>&lt; 25 % (&lt; 5)</td></tr>
+    <tr><td class="lv">C2 · Model implementation<br><span class="cl">apply · correct method</span></td><td>Normal equation coded in NumPy (column of 1s, XᵀX, Xᵀy, inverse) and matching sklearn; one-hot with drop_first; one split for every model; new rows reindexed</td><td>One slip (e.g. no drop_first, or a second split)</td><td>Several slips; normal-equation step missing or wrong</td><td>Numbers typed in instead of computed</td><td>Not attempted</td></tr>
+    <tr><td class="lv">C3 · Performance assessment<br><span class="cl">evaluation metrics</span></td><td>Test MAE, RMSE and R² for both models on the same test set and explained; residual plot and largest errors examined</td><td>One comparison or explanation missing</td><td>Metrics on training data only, or models on different splits</td><td>One metric for one model only</td><td>No evaluation</td></tr>
+    <tr><td class="lv">C4 · Interpretation &amp; notebook quality<br><span class="cl">PLO 4 Investigation</span></td><td>Correct, specific answers for Tasks 1, 2, 3, 5, 6, 7 and the reflection, using "holding fixed" and units; outputs labelled; plots titled; runs top to bottom</td><td>Answers present but brief or generic</td><td>1–2 written answers missing or wrong; some cells fail</td><td>No interpretation; many cells fail</td><td>Does not run or not in the repo</td></tr>
+  </table>
+  <p style="font-size:17px;margin-top:auto">Before you submit: <b>Runtime → Restart and run all.</b> Use <code>random_state=42</code> so your numbers can be checked against the self-checks.</p>
+  <div class="foot"><span>Lab 06 · Rubric</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Submission checklist" data-notes="Same repo, new folder Lab06.">
+  <div class="eyebrow">Before you push</div>
+  <h2>Submission checklist</h2>
+  <div class="grid2">
+    <ul class="ticks" style="font-size:21px">
+      <li>Same repo <b class="mono">ML-Lab-RollNo</b>, folder <b class="mono">Lab06/</b>, file <b class="mono">Lab06.ipynb</b></li>
+      <li>Every output labelled: <code>print("T6b:", …)</code></li>
+      <li>Plots with title and axis labels</li>
+      <li>Written answers for Tasks 1, 2, 3, 5, 6, 7 and the reflection (Task 8)</li>
+      <li><b>Restart and run all</b>, then push <b>before</b> the deadline</li>
+    </ul>
+    <div class="card" style="background:var(--ink);color:#fff;border-color:var(--ink);gap:14px"><span class="tag" style="color:var(--marker)">Finished early? Bonus (not graded)</span>
+      <p>1. Add <code>Registered City</code> (one-hot, top 5 cities + "Other"). Does the test MAE improve?</p>
+      <p>2. Fit a separate age-only model for Civic and for Alto. How many lakh per year does each lose? What does that say about one shared slope?</p>
+      <p>3. Add a column of random numbers. Does training R² go up? Does test MAE improve? What does that teach you?</p></div>
+  </div>
+  <div class="foot"><span>Lab 06 · Submission</span><span class="sn"></span></div>
+</section>
+
+<section class="slide" data-title="Exit ticket" data-notes="Answers. Q1: 25 − 4 − 0.5 × 5 = 18.5 lakh. b₂: holding age fixed, each extra 10,000 km lowers the price by 0.5 lakh. Q2: Model_Mehran = −2.98: a Mehran is about 3 lakh cheaper than an Alto (the baseline) with the same age, km and fuel. Q3: model B: its predictions are off by about 1.2 lakh instead of 3.1, and it removes 90 % of the error of guessing the average instead of 54 %.">
+  <div class="eyebrow">Exit ticket · 3 questions, 3 minutes</div>
+  <h2>Prove it before you go</h2>
+  <div class="grid3">
+    <div class="card"><span class="pill b" style="align-self:flex-start">Q1</span><h3>ŷ = 25 − 1·age − 0.5·km</h3><p>(km in 10,000s) Predict a 4-year-old Corolla with 50,000 km. What does −0.5 mean in words?</p></div>
+    <div class="card"><span class="pill b" style="align-self:flex-start">Q2</span><h3>Model_Mehran = −2.98</h3><p>Explain this coefficient to a car buyer. Compared with which car?</p></div>
+    <div class="card"><span class="pill b" style="align-self:flex-start">Q3</span><h3>Model A: MAE 3.1, R² 0.54 · Model B: MAE 1.2, R² 0.90</h3><p>Same test ads. Which is better? Explain both numbers to a buyer.</p></div>
+  </div>
+  <div class="foot"><span>Lab 06 · Wrap-up</span><span class="sn"></span></div>
+</section>
+
+<section class="slide dark" data-title="Next lab" data-notes="Teaser: next we predict a label instead of a number. The weighted sum from today stays; it is squeezed into a probability between 0 and 1.">
+  <div class="eyebrow">Next lab</div>
+  <div style="margin:auto 0;display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center">
+    <div style="display:flex;flex-direction:column;gap:18px"><h1 style="font-size:60px">Logistic Regression</h1><p class="lead">From "how much?" to "yes or no?": today's weighted sum b₀ + b₁x₁ + b₂x₂ + …, squeezed into a probability.</p>
+      <ul class="ticks" style="color:#C3CBD9"><li>New metrics: accuracy, precision, recall, F1</li><li>Same steps: load, split, fit, test, predict</li></ul></div>
+    <pre class="code" style="font-size:15px;background:#0A1424;border:1px solid #2E4064">z = b0 + b1*x1 + b2*x2      <span class="c"># today's model</span>
+p = 1 / (1 + np.<span class="f">exp</span>(-z))   <span class="c"># 0..1</span>
+<span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression</pre>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end"><div style="font:800 54px var(--f-display)">Questions?</div><div style="text-align:right"><div style="font:700 22px var(--f-display)">Engr. Muhammad Awais</div><div class="mono" style="color:#93A0B8;font-size:14px;margin-top:4px">Lab Instructor · CS-3105 Machine Learning Lab</div></div></div>
+</section>
+
+</div></div>
+
+<div id="hud">
+  <button id="b-prev" aria-label="Previous slide">←</button>
+  <button id="b-count" aria-label="Slide overview">1 / 1</button>
+  <button id="b-next" aria-label="Next slide">→</button>
+  <button id="b-notes" aria-label="Toggle speaker notes">Notes</button>
+  <button id="b-fs" aria-label="Fullscreen">⛶</button>
+</div>
+<div id="notes" hidden></div>
+<div id="overview" hidden></div>
+
+<script>
+(function(){
+  const deck=document.getElementById('deck');
+  const slides=[...deck.querySelectorAll('.slide')];
+  const N=slides.length;
+  let cur=0;
+  try{const h=parseInt((location.hash||'').replace('#s',''),10);if(h>=1&&h<=N)cur=h-1;}catch(e){}
+  slides.forEach((s,i)=>{const sn=s.querySelector('.sn');if(sn)sn.textContent=String(i+1).padStart(2,'0')+' / '+N;});
+  function fit(){const w=window.innerWidth,h=window.innerHeight;const s=Math.min(w/1280,h/720);deck.style.transform='scale('+s+')';}
+  window.addEventListener('resize',fit);fit();
+  const notes=document.getElementById('notes'),bar=document.getElementById('bar'),cnt=document.getElementById('b-count');
+  function show(i){
+    cur=Math.max(0,Math.min(N-1,i));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    cnt.textContent=(cur+1)+' / '+N;
+    bar.style.width=((cur+1)/N*100)+'%';
+    notes.innerHTML='<b>SPEAKER NOTES · '+(cur+1)+'</b><br>'+(slides[cur].dataset.notes||'');
+    try{history.replaceState(null,'','#s'+(cur+1));}catch(e){}
+  }
+  document.getElementById('b-prev').onclick=()=>show(cur-1);
+  document.getElementById('b-next').onclick=()=>show(cur+1);
+  document.getElementById('b-notes').onclick=()=>{notes.hidden=!notes.hidden;};
+  const fs=()=>{try{if(!document.fullscreenElement){const p=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}else document.exitFullscreen();}catch(e){}};
+  document.getElementById('b-fs').onclick=fs;
+  const ov=document.getElementById('overview');
+  slides.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML='<span>'+String(i+1).padStart(2,'0')+'</span>'+(s.dataset.title||'');b.onclick=()=>{ov.hidden=true;show(i);};ov.appendChild(b);});
+  cnt.onclick=()=>{ov.hidden=!ov.hidden;};
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)){if(e.key===' '&&e.target.tagName==='BUTTON')return;e.preventDefault();show(cur+1);}
+    else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1);}
+    else if(e.key==='Home')show(0);else if(e.key==='End')show(N-1);
+    else if(e.key==='n'||e.key==='N')notes.hidden=!notes.hidden;
+    else if(e.key==='f'||e.key==='F')fs();
+    else if(e.key==='o'||e.key==='O'||e.key==='Escape'){ov.hidden=e.key==='Escape'?true:!ov.hidden;}
+  });
+  let tx=null;
+  document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+  document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)show(cur+(dx<0?1:-1));tx=null;});
+  deck.querySelectorAll('.flip').forEach(b=>b.addEventListener('click',()=>b.classList.toggle('open')));
+  const DD={"co":{"Age":-0.6786,"KM_k":-0.0118,"CNG":-0.1022,"Model_City IVTEC":5.212,"Model_Civic":8.9331,"Model_Corolla GLI":6.8303,"Model_Cultus VXR":0.258,"Model_Mehran VXR":-2.9758,"intercept":14.4986,"age_only":[19.0442,-1.0361]},"pts":[["Cultus VXR",15,4.8],["Alto",4,11.5],["City IVTEC",11,10.95],["Alto",9,6.2],["Corolla GLI",10,11.5],["Civic",15,8.6],["Corolla GLI",10,12.5],["Corolla GLI",9,12.1],["Cultus VXR",14,4.4],["Corolla GLI",10,12.5],["Cultus VXR",5,9.85],["Cultus VXR",5,9.95],["Corolla GLI",4,21.5],["Alto",12,5.0],["Cultus VXR",13,5.5],["Alto",13,4.75],["Alto",15,4.6],["Corolla GLI",5,18.85],["Civic",12,11.2],["Cultus VXR",14,5.5],["Alto",14,3.9],["Cultus VXR",15,5.5],["Cultus VXR",14,5.2],["Alto",12,5.1],["Corolla GLI",3,20.5],["Alto",12,6.7],["Corolla GLI",8,15.15],["Mehran VXR",6,4.6],["Alto",14,4.8],["City IVTEC",3,17.75],["Mehran VXR",3,8.0],["Cultus VXR",12,6.0],["Mehran VXR",8,4.4],["Alto",9,6.35],["Cultus VXR",15,5.1],["Corolla GLI",3,21.78],["Civic",11,11.0],["Alto",12,4.25],["Mehran VXR",11,4.55],["Alto",9,5.4],["Mehran VXR",10,4.8],["Civic",2,30.72],["Cultus VXR",8,8.25],["Alto",13,4.5],["Civic",3,28.75],["Alto",9,5.5],["Alto",13,4.4],["Corolla GLI",4,19.1],["Alto",10,5.75],["Alto",13,4.5],["Alto",5,12.25],["Civic",3,28.5],["Alto",15,3.9],["Corolla GLI",5,18.5],["Cultus VXR",12,5.5],["Corolla GLI",8,15.75],["Cultus VXR",14,4.85],["Alto",5,10.95],["Civic",7,18.35],["Cultus VXR",12,6.1],["Cultus VXR",7,8.5],["Cultus VXR",12,6.5],["Cultus VXR",14,5.15],["Corolla GLI",8,11.25],["Corolla GLI",3,20.55],["Civic",13,9.99],["Alto",10,5.0],["Alto",14,4.25],["Cultus VXR",6,9.15],["Cultus VXR",10,7.0],["Alto",11,5.3],["Cultus VXR",13,5.35],["Alto",8,6.85],["Mehran VXR",13,2.9],["Corolla GLI",2,22.0],["City IVTEC",5,15.85],["Mehran VXR",11,3.9],["Alto",14,4.3],["Alto",12,5.4],["Alto",10,6.2],["City IVTEC",8,13.75],["Alto",14,4.75],["Cultus VXR",10,6.4],["Mehran VXR",13,3.3],["Cultus VXR",5,9.8],["City IVTEC",4,18.0],["Cultus VXR",9,7.35],["Alto",14,4.8],["Corolla GLI",6,14.5],["Cultus VXR",12,6.35],["Civic",8,14.5],["Cultus VXR",10,7.1],["Cultus VXR",7,7.9],["City IVTEC",2,11.5],["City IVTEC",3,16.75],["Alto",14,3.95],["City IVTEC",8,13.15],["Cultus VXR",13,5.7],["Alto",5,9.3],["Corolla GLI",2,23.5],["Corolla GLI",7,14.4],["Alto",15,3.85],["Cultus VXR",9,8.15],["Alto",12,3.9],["Civic",9,13.95],["Cultus VXR",14,5.2],["Cultus VXR",11,6.0],["Cultus VXR",11,7.0],["Cultus VXR",12,6.87],["Mehran VXR",12,3.45],["Alto",8,6.5],["Corolla GLI",7,15.0],["Cultus VXR",12,6.2],["Corolla GLI",4,19.5],["City IVTEC",9,13.0],["Alto",13,3.6],["Corolla GLI",4,20.5],["Cultus VXR",11,6.6],["Mehran VXR",14,3.2],["Alto",10,6.15],["Corolla GLI",8,14.0],["Corolla GLI",10,12.25],["Cultus VXR",11,6.2],["Cultus VXR",12,6.5],["Corolla GLI",7,14.75],["Corolla GLI",10,12.25],["Cultus VXR",13,4.85],["Corolla GLI",8,14.35],["Civic",14,9.5],["Alto",12,5.2],["Civic",11,10.7],["Cultus VXR",13,5.5],["Cultus VXR",10,7.25],["Alto",8,6.25],["City IVTEC",11,12.7],["Corolla GLI",4,19.5],["Civic",4,26.65],["Alto",8,8.65],["Alto",13,4.5],["Corolla GLI",6,15.0],["City IVTEC",6,14.5],["Cultus VXR",12,5.3],["City IVTEC",3,18.5],["Mehran VXR",7,5.7],["Alto",9,6.15],["Corolla GLI",5,19.4],["Mehran VXR",3,6.25],["Corolla GLI",10,14.75],["Alto",12,4.7],["Civic",13,11.5],["Cultus VXR",6,9.0],["Alto",5,12.9],["Alto",10,6.25],["Corolla GLI",4,20.2],["Alto",12,4.4],["Mehran VXR",11,3.55],["Corolla GLI",9,12.9],["Civic",7,18.25],["Corolla GLI",5,16.75],["Cultus VXR",12,6.15],["Alto",8,6.15],["Alto",2,5.5],["Cultus VXR",15,5.25],["Cultus VXR",12,5.85],["Mehran VXR",6,5.4],["Cultus VXR",13,4.8],["Civic",10,12.1],["Civic",14,8.5],["Alto",5,12.5],["Corolla GLI",13,11.0],["Corolla GLI",5,18.75],["Cultus VXR",6,9.2],["Alto",7,8.9],["Mehran VXR",11,3.85],["Corolla GLI",4,17.8],["Alto",14,4.15],["Alto",14,3.95],["Corolla GLI",8,14.15],["Civic",2,29.5],["Corolla GLI",9,12.5],["Corolla GLI",9,13.1],["City IVTEC",3,17.7],["Mehran VXR",15,2.7],["Corolla GLI",7,15.4],["Cultus VXR",7,8.1],["Cultus VXR",12,5.9],["City IVTEC",10,11.65],["Corolla GLI",2,23.0],["Alto",10,6.5],["Alto",12,5.2],["Cultus VXR",5,8.5],["City IVTEC",11,10.85],["Cultus VXR",9,7.2],["Corolla GLI",9,12.75],["Mehran VXR",3,7.65],["Cultus VXR",12,6.25],["City IVTEC",3,18.75],["Mehran VXR",11,3.55],["Cultus VXR",9,7.3],["Corolla GLI",10,11.65],["Cultus VXR",11,6.7],["Cultus VXR",12,3.0],["Alto",12,4.5],["City IVTEC",9,12.5],["Cultus VXR",7,8.25],["Cultus VXR",14,5.8],["Mehran VXR",10,4.5],["City IVTEC",10,13.65],["Corolla GLI",6,16.2],["City IVTEC",5,16.0],["Cultus VXR",10,7.5],["Civic",7,18.5],["Mehran VXR",15,3.1],["Cultus VXR",7,8.75],["Alto",5,12.0],["Mehran VXR",14,2.9],["Mehran VXR",10,5.27],["Alto",10,8.85],["Alto",13,5.2],["Corolla GLI",6,17.1],["City IVTEC",7,12.75],["Corolla GLI",6,16.3],["Cultus VXR",12,5.5],["Cultus VXR",13,6.0],["Corolla GLI",4,17.9],["Cultus VXR",12,5.6],["Mehran VXR",3,8.0],["Corolla GLI",8,16.5],["Alto",14,4.55],["City IVTEC",11,11.2],["Mehran VXR",4,7.0],["Civic",10,12.0],["Alto",9,6.21],["Alto",13,4.5],["Alto",5,12.9],["Cultus VXR",13,5.5],["Alto",12,5.1],["City IVTEC",9,11.9],["Corolla GLI",5,17.65],["Cultus VXR",13,5.75],["Alto",12,4.3],["Alto",14,4.25],["Cultus VXR",7,9.1],["City IVTEC",10,12.35],["Corolla GLI",10,12.25],["Cultus VXR",14,5.15],["Alto",9,5.5],["Cultus VXR",7,8.5],["Alto",13,4.1],["Alto",12,5.9],["Cultus VXR",11,6.5],["Alto",12,4.2],["Cultus VXR",14,5.3],["Alto",5,13.75],["Alto",12,5.2],["Corolla GLI",3,21.8],["Cultus VXR",12,5.3],["City IVTEC",9,11.5],["Corolla GLI",5,18.2],["Corolla GLI",11,13.25],["Civic",12,12.45],["Cultus VXR",12,5.8],["Alto",9,6.7],["Corolla GLI",11,12.5],["Alto",14,4.9],["Corolla GLI",8,14.1],["Corolla GLI",2,23.75],["Mehran VXR",13,4.0],["Mehran VXR",5,6.5],["Alto",11,5.0]],"gli":[[8,16.2],[10,13.35],[5,16.55],[13,10.5],[9,11.75],[6,16.5],[12,11.95],[3,23.2],[9,14.0],[3,20.5],[4,18.6],[8,13.35],[2,24.25],[7,14.9],[5,18.75],[5,16.5],[9,13.1],[2,25.0],[10,14.0],[2,24.5],[4,18.2],[9,13.0],[2,22.5],[13,12.0],[4,20.5],[8,13.5],[4,16.99],[13,8.5],[4,18.7],[9,13.35],[4,19.0],[4,19.5],[3,20.75],[7,13.2],[15,9.55],[7,14.3],[10,12.5],[11,13.4],[2,23.25],[7,14.85],[7,14.1],[4,19.75],[9,12.2],[3,20.55],[9,14.0],[7,15.8],[8,14.0],[14,9.3],[4,21.0],[6,18.3],[8,14.0],[5,17.8],[5,17.3],[8,15.3],[4,18.5],[6,16.5],[9,12.75],[6,16.75],[14,9.0],[10,11.2],[2,21.6],[7,14.3],[7,14.75],[8,15.5],[9,11.0],[4,19.0],[9,14.5],[6,16.75],[8,14.5],[9,12.5],[5,17.9],[9,14.4],[6,18.5],[5,17.45],[6,17.2],[10,12.0],[11,11.6],[6,18.0],[3,21.5],[8,14.3],[7,15.6],[4,19.5],[3,20.0],[5,16.7],[2,23.75],[10,11.65],[10,12.75],[5,16.5],[6,16.25],[11,10.8],[10,11.5],[6,15.65],[9,14.29],[14,11.85],[3,23.5],[2,23.7],[2,10.8],[6,16.2],[7,13.4],[3,21.5],[10,11.8],[8,14.25],[7,14.0],[5,18.25],[15,8.85],[2,23.75],[13,8.6],[3,23.55],[7,16.0],[10,13.5],[8,14.15],[11,11.5],[4,19.5],[9,11.25],[5,16.9],[5,17.75],[5,16.5],[11,12.3],[6,18.7],[4,17.9],[2,23.8],[2,24.0],[4,18.3],[2,25.0],[4,20.5],[13,11.2],[6,18.5],[9,13.0],[5,16.95],[9,12.0],[8,14.0],[6,17.5],[2,23.8],[3,21.0],[7,15.0],[10,12.25],[6,17.75],[9,12.9],[10,12.25],[2,24.0],[5,17.0],[10,12.5],[3,23.0],[5,17.7],[11,11.35],[15,7.75],[4,19.1],[10,11.5],[3,19.5],[3,20.3],[9,13.5],[5,17.4],[11,11.75],[3,21.1],[3,22.25],[2,25.0],[7,15.5],[9,13.75],[2,23.75],[4,18.5]],"simple":[23.9669,-1.146]};
+  const $=id=>document.getElementById(id);
+  deck.querySelectorAll('input,select').forEach(el=>el.addEventListener('keydown',e=>e.stopPropagation()));
+  const NS='http://www.w3.org/2000/svg';
+  const X6=[2,3,4,5,6,7], Y6=[23.2,21.0,19.0,17.9,16.75,14.95];
+  const B1=-1.5742857, B0=25.8842857, YB=18.8, XB=4.5;
+  const f2=v=>(Math.round(v*100)/100).toFixed(2);
+  // generic plot: returns {g, sx, sy}
+  function plot(svg,o){const W=svg.viewBox.baseVal.width,H=svg.viewBox.baseVal.height,L=o.L||52,R=o.R||14,T=o.T||14,B=o.B||40;
+    const sx=v=>L+(v-o.x0)/(o.x1-o.x0)*(W-L-R), sy=v=>H-B-(v-o.y0)/(o.y1-o.y0)*(H-T-B);
+    let h='';(o.xt||[]).forEach(t=>{h+=`<line class="gr" x1="${sx(t)}" x2="${sx(t)}" y1="${T}" y2="${H-B}"/><text class="tk" x="${sx(t)}" y="${H-B+16}" text-anchor="middle">${t}</text>`;});
+    (o.yt||[]).forEach(t=>{h+=`<line class="gr" x1="${L}" x2="${W-R}" y1="${sy(t)}" y2="${sy(t)}"/><text class="tk" x="${L-6}" y="${sy(t)+4}" text-anchor="end">${o.yf?o.yf(t):t}</text>`;});
+    h+=`<line class="ax" x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}"/><line class="ax" x1="${L}" x2="${L}" y1="${T}" y2="${H-B}"/>`;
+    if(o.xl)h+=`<text class="al" x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${o.xl}</text>`;
+    if(o.yl)h+=`<text class="al" transform="translate(14 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle">${o.yl}</text>`;
+    svg.innerHTML=h+'<g class="dyn"></g>';return {g:svg.querySelector('.dyn'),sx,sy,W,H,L,R,T,B};}
+  const CAR={x0:0,x1:9,y0:10,y1:28,xt:[0,1,2,3,4,5,6,7,8,9],yt:[10,14,18,22,26],xl:'Age (years)',yl:'Price (lakh)'};
+  const dots=(P,xs,ys,cls,r)=>xs.map((x,i)=>`<circle class="${cls||'pt'}" cx="${P.sx(x)}" cy="${P.sy(ys[i])}" r="${r||7}"/>`).join('');
+  const line=(P,b0,b1,x0,x1,cls,extra)=>`<line class="${cls}" x1="${P.sx(x0)}" y1="${P.sy(b0+b1*x0)}" x2="${P.sx(x1)}" y2="${P.sy(b0+b1*x1)}" ${extra||''}/>`;
+
+  // ---------- data plot
+  (function(){const s=$('sv-data');if(!s)return;const P=plot(s,CAR);P.g.innerHTML=dots(P,X6,Y6)+X6.map((x,i)=>`<text class="tk" x="${P.sx(x)+10}" y="${P.sy(Y6[i])-8}">${Y6[i]}</text>`).join('')+
+    `<text class="al" x="${P.sx(8)}" y="${P.sy(13.3)}" text-anchor="middle" style="fill:var(--accent)">age 8 = ?</text><circle cx="${P.sx(8)}" cy="${P.sy(13.3)+14}" r="7" fill="none" stroke="var(--accent)" stroke-dasharray="3 3" stroke-width="2"/>`;})();
+
+  // ---------- fit the line
+  (function(){const s=$('sv-fit');if(!s)return;const P=plot(s,CAR);
+    function draw(){const b0=+$('f-b0').value,b1=+$('f-b1').value;$('f-b0v').textContent=b0.toFixed(1);$('f-b1v').textContent=b1.toFixed(2);
+      let h=line(P,b0,b1,0,9,'ln');let sse=0;
+      X6.forEach((x,i)=>{const yh=b0+b1*x;sse+=(Y6[i]-yh)**2;h+=`<line class="rs" x1="${P.sx(x)}" x2="${P.sx(x)}" y1="${P.sy(Y6[i])}" y2="${P.sy(Math.max(10,Math.min(28,yh)))}"/>`;});
+      P.g.innerHTML=h+dots(P,X6,Y6);$('f-eq').textContent='ŷ = '+b0.toFixed(2)+(b1<0?' − ':' + ')+Math.abs(b1).toFixed(2)+' · x';
+      const el=$('f-sse');el.textContent=sse.toFixed(2);el.style.color=sse<1?'var(--yes)':sse>20?'var(--no)':'var(--ink)';}
+    $('f-b0').oninput=draw;$('f-b1').oninput=draw;
+    $('f-best').onclick=()=>{$('f-b0').value=B0;$('f-b1').value=B1;draw();};
+    $('f-mean').onclick=()=>{$('f-b0').value=YB;$('f-b1').value=0;draw();};draw();})();
+
+  // ---------- hand stepper
+  (function(){const t=$('hand');if(!t)return;let i=0;const ps=[...document.querySelectorAll('#hs p')];
+    function draw(){t.className='ht hand st'+Math.min(i,4);ps.forEach((p,k)=>p.classList.toggle('off',k>i));$('h-next').disabled=i>=4;}
+    $('h-next').onclick=()=>{if(i<4){i++;draw();}};$('h-reset').onclick=()=>{i=0;draw();};draw();})();
+
+  // ---------- cost bowl
+  const J=b1=>{let s=0;X6.forEach((x,i)=>{s+=((Y6[i]-YB)-b1*(x-XB))**2;});return s/6;};
+  (function(){const s=$('sv-cost');if(!s)return;const P=plot(s,{x0:-3.5,x1:0.5,y0:0,y1:30,xt:[-3.5,-3,-2.5,-2,-1.5,-1,-0.5,0,0.5],yt:[0,10,20,30],xl:'slope b₁',yl:'cost J (MSE)'});
+    let path='';for(let b=-3.5;b<=0.5001;b+=0.02)path+=(path?'L':'M')+P.sx(b)+' '+P.sy(Math.min(30,J(b)));
+    function draw(){const b1=+$('c-b1').value,j=J(b1);$('c-b1v').textContent=b1.toFixed(2);$('c-b0').textContent=(YB-b1*XB).toFixed(2);
+      $('c-j').textContent=j.toFixed(3);$('c-j').style.color=j<0.2?'var(--yes)':'var(--ink)';
+      P.g.innerHTML=`<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="3"/><line x1="${P.sx(B1)}" x2="${P.sx(B1)}" y1="${P.sy(0)}" y2="${P.sy(30)}" stroke="var(--yes)" stroke-dasharray="5 4"/>`+
+        `<text class="tk" x="${P.sx(B1)+6}" y="${P.sy(27)}" style="fill:var(--yes)">minimum: b₁ = −1.574, J = 0.117</text><circle cx="${P.sx(b1)}" cy="${P.sy(Math.min(30,j))}" r="9" fill="var(--marker)" stroke="var(--ink)" stroke-width="2"/>`;}
+    $('c-b1').oninput=draw;draw();})();
+
+  // ---------- gradient descent
+  function gdRun(a,n){let w0=0,w1=0;const h=[];for(let e=0;e<n;e++){let s0=0,s1=0,c=0;X6.forEach((x,i)=>{const err=Y6[i]-(w0+w1*x);s0+=err;s1+=x*err;c+=err*err;});h.push(c/6);w0-=a*(-2*s0/6);w1-=a*(-2*s1/6);}return {w0,w1,h};}
+  (function(){const s=$('sv-gd');if(!s)return;const P=plot(s,{x0:0,x1:9,y0:0,y1:30,xt:[0,1,2,3,4,5,6,7,8,9],yt:[0,10,20,30],xl:'Age',yl:'Price (lakh)'});
+    const C=$('sv-gdc');let a=0.02,ep=0;
+    function draw(){const r=gdRun(a,ep),w0=r.w0,w1=r.w1;const cost=r.h.length?(()=>{let c=0;X6.forEach((x,i)=>{c+=(Y6[i]-(w0+w1*x))**2;});return c/6;})():J0();
+      const ok=isFinite(cost)&&cost<1e6;
+      P.g.innerHTML=(ok?line(P,w0,w1,0,9,'ln','style="stroke:var(--accent)"'):'')+line(P,B0,B1,0,9,'ml','style="opacity:.6"')+dots(P,X6,Y6,'pt',6);
+      // cost history (log10)
+      const hist=gdRun(a,ep+1).h;const W=560,H=120,L=48,R=10,T=10,B=22,n=Math.max(ep,10);
+      const sx=i=>L+i/n*(W-L-R),sy=v=>{const l=Math.log10(Math.max(v,1e-2));return H-B-(Math.min(l,6)+2)/8*(H-T-B);};
+      let pth='';hist.forEach((v,i)=>{pth+=(i?'L':'M')+sx(i)+' '+sy(v);});
+      C.innerHTML=`<line class="ax" x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}"/><line class="ax" x1="${L}" x2="${L}" y1="${T}" y2="${H-B}"/>`+
+        [0.1,10,1000,1e5].map(v=>`<text class="tk" x="${L-4}" y="${sy(v)+4}" text-anchor="end">${v>=1000?v.toExponential(0):v}</text>`).join('')+
+        `<text class="tk" x="${W-R}" y="${H-6}" text-anchor="end">epoch ${ep}</text><text class="tk" x="${L+4}" y="${T+10}">cost J (log scale)</text><path d="${pth}" fill="none" stroke="var(--no)" stroke-width="2.5"/>`;
+      $('gd-st').innerHTML=`epoch ${ep} · w0 = ${ok?w0.toFixed(3):'∞'} · w1 = ${ok?w1.toFixed(3):'∞'} · J = ${ok?cost.toFixed(3):'exploded'}`;
+      $('gd-say').innerHTML=!ok||cost>400?'<b style="color:var(--no)">Diverging.</b> α is too large: every step overshoots the minimum.':ep===0?'Start: w0 = w1 = 0, a flat line at zero.':cost<0.12?'<b style="color:var(--yes)">Converged</b> to the least squares line (dashed): w0 ≈ 25.88, w1 ≈ −1.574.':a===0.005?'Moving in the right direction, but slowly.':'Cost falling. Keep stepping.';}
+    function J0(){let c=0;Y6.forEach(y=>c+=y*y);return c/6;}
+    document.querySelectorAll('[data-lr]').forEach(b=>b.onclick=()=>{a=+b.dataset.lr;ep=0;document.querySelectorAll('[data-lr]').forEach(x=>x.classList.add('ghost'));b.classList.remove('ghost');draw();});
+    $('gd-1').onclick=()=>{ep+=1;draw();};$('gd-10').onclick=()=>{ep+=10;draw();};$('gd-100').onclick=()=>{ep=Math.min(ep+100,5000);draw();};$('gd-1000').onclick=()=>{ep=Math.min(ep+1000,5000);draw();};$('gd-reset').onclick=()=>{ep=0;draw();};draw();})();
+
+  // ---------- learning-rate minis
+  (function(){[['lr1',0.005,1000],['lr2',0.02,1000],['lr3',0.05,12]].forEach(([id,a,n])=>{const s=$(id);if(!s)return;const h=gdRun(a,n).h;
+    const W=220,H=130,L=8,T=10,B=16,sx=i=>L+i/(n-1)*(W-2*L),sy=v=>H-B-(Math.min(Math.log10(Math.max(v,0.05)),6)+1.4)/7.4*(H-T-B);
+    let p='';h.forEach((v,i)=>p+=(i?'L':'M')+sx(i)+' '+sy(v));
+    s.innerHTML=`<line x1="${L}" x2="${W-L}" y1="${H-B}" y2="${H-B}" stroke="#14233A"/><text x="${W-L}" y="${H-3}" text-anchor="end" class="tk">${n} epochs</text><text x="${L}" y="${T+8}" class="tk">cost (log)</text><path d="${p}" fill="none" stroke="${a===0.05?'#D9425B':a===0.02?'#0C8A7B':'#2B59F0'}" stroke-width="2.5"/>`;});})();
+
+  // ---------- R2
+  (function(){const s=$('sv-r2');if(!s)return;const P=plot(s,Object.assign({},CAR,{x0:1,x1:8}));
+    function go(k,b){let h='';const reg=k==='reg';
+      X6.forEach((x,i)=>{const yh=reg?B0+B1*x:YB,e=Y6[i]-yh,px=Math.abs(P.sy(Y6[i])-P.sy(yh));
+        h+=`<rect x="${P.sx(x)}" y="${Math.min(P.sy(Y6[i]),P.sy(yh))}" width="${px}" height="${px}" fill="${reg?'#0C8A7B':'#E0A100'}" opacity=".25"/><line class="rs" x1="${P.sx(x)}" x2="${P.sx(x)}" y1="${P.sy(Y6[i])}" y2="${P.sy(yh)}"/>`;});
+      h+=reg?line(P,B0,B1,1,8,'ln'):`<line class="ml" x1="${P.sx(1)}" x2="${P.sx(8)}" y1="${P.sy(YB)}" y2="${P.sy(YB)}"/><text class="tk" x="${P.sx(7.9)}" y="${P.sy(YB)-6}" text-anchor="end">ȳ = 18.8</text>`;
+      P.g.innerHTML=h+dots(P,X6,Y6);
+      $('r2-say').innerHTML=reg?'<b>Regression line:</b> the squares almost vanish. Squared errors add up to only <b>SSE = 0.70</b>.':'<b>Mean line:</b> ignore age, always guess 18.8. The squared errors add up to <b>SST = 44.08</b>: the total variation.';
+      if(b){document.querySelectorAll('[data-r2]').forEach(x=>x.classList.add('ghost'));b.classList.remove('ghost');}}
+    document.querySelectorAll('[data-r2]').forEach(b=>b.onclick=()=>go(b.dataset.r2,b));go('mean');})();
+
+  // ---------- real Corolla GLI test ads
+  (function(){const s=$('sv-gli');if(!s)return;const P=plot(s,{x0:0,x1:16,y0:0,y1:40,xt:[0,2,4,6,8,10,12,14,16],yt:[0,10,20,30,40],xl:'Age (years)',yl:'Price (lakh)'});
+    P.g.innerHTML=DD.gli.map(p=>`<circle cx="${P.sx(p[0]+(Math.sin(p[1]*7)*0.18))}" cy="${P.sy(p[1])}" r="4" fill="#2B59F0" opacity=".45"/>`).join('')+line(P,DD.simple[0],DD.simple[1],2,15,'ln','style="stroke:var(--no)"');})();
+
+  // ---------- multiple regression picture
+  const MODELS=['Alto','Mehran VXR','Cultus VXR','City IVTEC','Civic','Corolla GLI'];
+  const MCOL={'Alto':'#2B59F0','Mehran VXR':'#0C8A7B','Cultus VXR':'#E0A100','City IVTEC':'#7B3FBF','Civic':'#D9425B','Corolla GLI':'#14233A'};
+  const mOff=m=>m==='Alto'?0:DD.co['Model_'+m];
+  (function(){const s=$('sv-multi');if(!s)return;const P=plot(s,{x0:1,x1:16,y0:0,y1:40,xt:[2,4,6,8,10,12,14,16],yt:[0,10,20,30,40],xl:'Age (years)',yl:'Price (lakh)'});
+    $('mv-lgd').innerHTML=MODELS.map(m=>`<span><i style="background:${MCOL[m]}"></i>${m}</span>`).join('');
+    const kmMean=60,base=DD.co.intercept+DD.co.KM_k*kmMean;
+    function go(k,b){let h=DD.pts.map(p=>`<circle cx="${P.sx(p[1]+Math.sin(p[2]*13)*0.2)}" cy="${P.sy(p[2])}" r="4" fill="${MCOL[p[0]]}" opacity=".55"/>`).join('');
+      if(k==='one'){h+=line(P,DD.co.age_only[0],DD.co.age_only[1],2,15,'ln','style="stroke-width:4"');
+        $('mv-eq').innerHTML='ŷ = 19.04 − 1.036 · age';$('mv-m').innerHTML='test R² = <b style="color:var(--no)">0.54</b> · MAE = <b>3.08 lakh</b>';
+        $('mv-say').innerHTML='One line for every car: a 5-year-old Civic and a 5-year-old Mehran get the same price.';}
+      else{MODELS.forEach(m=>{h+=line(P,base+mOff(m),DD.co.Age,2,15,'ln',`style="stroke:${MCOL[m]};stroke-width:3"`);});
+        $('mv-eq').innerHTML='ŷ = 14.50 − 0.679·age − 0.012·km_k − 0.10·CNG<br>&nbsp;&nbsp;&nbsp;&nbsp;+ 5.21·City + 8.93·Civic + 6.83·Corolla<br>&nbsp;&nbsp;&nbsp;&nbsp;+ 0.26·Cultus − 2.98·Mehran';
+        $('mv-m').innerHTML='test R² = <b style="color:var(--yes)">0.90</b> · MAE = <b>1.24 lakh</b>';
+        $('mv-say').innerHTML='Same slope for age, but each model starts at its own height: the model columns shift the line up or down.';}
+      P.g.innerHTML=h;if(b){document.querySelectorAll('[data-mv]').forEach(x=>x.classList.add('ghost'));b.classList.remove('ghost');}}
+    document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>go(b.dataset.mv,b));go('one');})();
+
+  // ---------- price calculator
+  (function(){const m=$('pc-m');if(!m)return;const c=DD.co;
+    function go(){const mod=m.value,yr=+$('pc-y').value,age=2020-yr,km=+$('pc-k').value,cng=$('pc-f').value==='CNG'?1:0;
+      $('pc-yv').textContent=yr;$('pc-av').textContent=age;$('pc-kv').textContent=km.toLocaleString('en-US');
+      const t=[['intercept',c.intercept],['Age · '+age,c.Age*age],['KM_k · '+(km/1000),c.KM_k*km/1000],['CNG · '+cng,c.CNG*cng],[mod==='Alto'?'model: Alto (baseline)':'Model_'+mod.split(' ')[0]+' · 1',mOff(mod)]];
+      const y=t.reduce((s,r)=>s+r[1],0);
+      $('pc-eq').innerHTML=t.map(r=>`<span class="c">${r[0].padEnd(24,' ')}</span>${(r[1]>=0?'+':'−')+Math.abs(r[1]).toFixed(2).padStart(6,' ')}`).join('\n')+'\n'+'─'.repeat(32)+`\n${'ŷ'.padEnd(24,' ')}  ${y.toFixed(2)} lakh`;
+      $('pc-out').textContent=y.toFixed(1)+' lakh';}
+    ['pc-m','pc-f'].forEach(id=>$(id).onchange=go);['pc-y','pc-k'].forEach(id=>$(id).oninput=go);go();})();
+
+  // ---------- residual pattern minis (deterministic)
+  (function(){const r=i=>{const x=Math.sin(i*12.9898)*43758.5453;return x-Math.floor(x);};
+    const mk=(id,fn)=>{const s=$(id);if(!s)return;let h='<line x1="10" x2="210" y1="70" y2="70" stroke="#D9425B" stroke-width="1.5"/>';
+      for(let i=0;i<70;i++){const x=12+r(i)*196,y=fn(x,i);h+=`<circle cx="${x}" cy="${70-y}" r="3" fill="#2B59F0" opacity=".6"/>`;}s.innerHTML=h;};
+    mk('rp1',(x,i)=>(r(i+99)-0.5)*70);mk('rp2',(x,i)=>(((x-110)/100)**2*120-35)+(r(i+7)-0.5)*22);mk('rp3',(x,i)=>(r(i+31)-0.5)*(8+x*0.55));})();
+  show(cur);
+})();
+</script>
+
+<script>
+(function(){const a=document.getElementById('dm-a');if(!a)return;const k=document.getElementById('dm-k');
+ const B=[25,-1,-0.5];
+ function go(){const age=+a.value,km=+k.value;document.getElementById('dm-av').textContent=age;document.getElementById('dm-kv').textContent=(km*10000).toLocaleString('en-US');
+  const t1=B[1]*age,t2=B[2]*km,y=B[0]+t1+t2;
+  document.getElementById('dm-eq').innerHTML=`<span class="c">b₀                  </span>  +${B[0].toFixed(2)}\n<span class="c">age    ${String(age).padEnd(3)} × −1     </span>${(t1<0?'−':'+')+Math.abs(t1).toFixed(2).padStart(6)}\n<span class="c">km     ${String(km).padEnd(3)} × −0.5   </span>${(t2<0?'−':'+')+Math.abs(t2).toFixed(2).padStart(6)}\n────────────────────────────────\nŷ                     ${y.toFixed(2)} lakh`;
+  document.getElementById('dm-out').textContent=y.toFixed(2)+' lakh';}
+ a.oninput=go;k.oninput=go;go();})();
+</script>
