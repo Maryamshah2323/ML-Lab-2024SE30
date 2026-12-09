@@ -1,0 +1,16 @@
+{
+  "project": "DriveWise AI - Pakistan Used Cars Price Predictor",
+  "model": "Multiple Linear Regression",
+  "source_dataset": "pakistan_used_cars_clean.csv",
+  "target": "Price_lakh",
+  "features": [
+    "Age",
+    "KM_k",
+    "CNG",
+    "Model"
+  ],
+  "reference_year": 2025,
+  "currency": "PKR",
+  "price_unit": "lakh PKR",
+  "scikit_learn_version": "1.8.0"
+}
